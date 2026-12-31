@@ -1,0 +1,41 @@
+---
+/**
+ * Responsive photo from the photo library. Outputs AVIF + WebP with a JPEG
+ * fallback, intrinsic width/height (no layout shift) and lazy loading unless
+ * `priority` is set (use for the hero / LCP image only).
+ */
+import { Picture } from 'astro:assets';
+import { photo, type PhotoId } from '../config/photos';
+
+interface Props {
+  id: PhotoId;
+  sizes?: string;
+  widths?: number[];
+  priority?: boolean;
+  class?: string;
+  alt?: string; // override library alt text
+  decorative?: boolean;
+  /** 1–100. Lower is fine under dark overlays (heroes). */
+  quality?: number;
+}
+
+const { id, sizes = '100vw', widths = [480, 768, 1080, 1440, 1920], priority = false, class: cls, alt, decorative = false, quality = 60 } = Astro.props;
+const p = photo(id);
+const maxW = p.src.width;
+const w = widths.filter((x) => x <= maxW);
+if (!w.includes(maxW) && (w.length === 0 || w[w.length - 1] < maxW)) w.push(Math.min(maxW, widths[widths.length - 1]));
+---
+
+<Picture
+  src={p.src}
+  alt={decorative ? '' : (alt ?? p.alt)}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  widths={[...new Set(w)]}
+  sizes={sizes}
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  class={cls}
+  quality={quality}
+/>

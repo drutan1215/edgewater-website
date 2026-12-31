@@ -1,0 +1,395 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import TrustBar from '../components/TrustBar.astro';
+import ServiceGrid from '../components/ServiceGrid.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import AreaList from '../components/AreaList.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import PatioPlan from '../components/PatioPlan.astro';
+import { business, reviewSummary, links, heroVideo, team } from '../config/site';
+import { services, getService } from '../config/services';
+import { projects } from '../config/projects';
+import { reviews, displayableReviews } from '../config/reviews';
+import { areas, alsoServing } from '../config/areas';
+import { generalFaqs } from '../config/faqs';
+import { patio } from '../config/pricing';
+import { money } from '../lib/estimators';
+import { faqSchema } from '../lib/schema';
+import { href } from '../lib/url';
+
+const featured = projects.filter((p) => p.featured);
+const rows = featured.slice(0, 3);
+const more = featured.slice(3, 6);
+const featuredReviews = displayableReviews.filter((r) => r.featured).slice(0, 6);
+const pull = reviews.find((r) => r.name === 'Zakich Gordon')!;
+
+const why = [
+  { t: 'Clear communication', d: `You’ll know what we’re doing, when we’re coming and what it costs. Messages and calls get answered — ${business.responseTime.toLowerCase()}.`, q: '“This company checks all the boxes from communication to expertise to promptness.”', by: 'Zakich Gordon' },
+  { t: 'Quality workmanship', d: 'An Edgewater owner walks every site. The person who quoted your job is accountable for how it turns out.', q: '“He quoted a fair price and stands behind his work.”', by: 'Robert Hetzel' },
+  { t: 'Proper site preparation', d: 'We’re an excavation company first. Excavation, compacted base, reinforcement and drainage are part of the job — not upsells.', q: '', by: '' },
+  { t: 'Reliable scheduling', d: 'Realistic start dates up front, and a heads-up from us — not silence — if weather or an inspection moves things.', q: '“They showed up when they said they would.”', by: 'Tiffany Folk' },
+  { t: 'Transparent estimates', d: 'Patio starting prices are published on this site. Your written estimate spells out what is and isn’t included.', q: '“Gave a quick estimate and that was the final price with no changes.”', by: 'Tim Maurer' },
+  { t: 'Respect for your property', d: 'Planned access routes, compact machines where space is tight and a clean site at the end of every day.', q: '“Leaves the site tidy at the end of the day.”', by: 'Shane' },
+];
+
+const calculators = [
+  { href: '/estimators/concrete-driveway', name: 'Concrete driveway', d: 'Dimensions, thickness, finish, tear-out, walks and pads.' },
+  { href: '/estimators/gravel-driveway', name: 'Gravel driveway', d: 'Tons of stone by depth and material, plus prep.' },
+  { href: '/estimators/grading-excavation', name: 'Grading & excavation', d: 'A guided questionnaire with a planning range.' },
+];
+const minPatio = Math.min(...patio.sizes.map((s) => s.broom));
+---
+
+<Base
+  title="Excavation & Concrete Contractor in Akron, OH | Edgewater Company"
+  description="Edgewater Company LLC — family-owned excavation, concrete, grading and site preparation contractor in Akron, OH. Patios, driveways, drainage and retaining walls across Northeast Ohio. Free estimates."
+  path="/"
+  includeBusinessSchema
+  schema={[faqSchema(generalFaqs)]}
+>
+  <!-- HERO -->
+  <section class="hero on-dark">
+    <div class="hero__media">
+      {heroVideo.src ? (
+        <video class="img-cover" autoplay muted loop playsinline preload="none" data-hero-video poster="">
+          {heroVideo.webm && <source src={href(heroVideo.webm)} type="video/webm" />}
+          <source src={href(heroVideo.src)} type="video/mp4" />
+        </video>
+      ) : null}
+      <Img id="medina-boulder-retaining-wall-excavation" priority sizes="100vw" widths={[480, 768, 1080, 1440, 1824]} quality={45} class="img-cover hero__img" />
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">Excavation · Concrete · Grading · Site Development</p>
+        <h1>Built Right.<br />From the Ground&nbsp;Up<span class="accent-dot">.</span></h1>
+        <p class="lede">
+          Professional excavation, concrete, grading and site preparation for homeowners and builders throughout Akron and Northeast Ohio — with an owner on every job.
+        </p>
+        <div class="cluster">
+          <a class="btn btn--accent" href={href('/contact')}>Get a Free Estimate <Icon name="arrow" class="arrow" /></a>
+          <a class="btn btn--ghost" href={href('/gallery')}>Explore Our Work</a>
+        </div>
+      </div>
+      <div class="hero__foot">
+        <p class="caption">On site: boulder retaining wall, Medina, OH</p>
+        <a class="hero__call" href={business.phone.href}><span class="mono">Call</span> {business.phone.display}</a>
+      </div>
+    </div>
+  </section>
+
+  <TrustBar />
+
+  <!-- SERVICES -->
+  <section class="sec" id="services">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div class="stack">
+          <p class="eyebrow">Services</p>
+          <h2>Ground work and concrete. One crew, start to finish.</h2>
+        </div>
+        <p class="lede muted">
+          Most concrete failures start underneath. Because we dig, grade and build the base ourselves, the work you see sits on work done right.
+        </p>
+      </div>
+      <ServiceGrid items={services} />
+    </div>
+  </section>
+
+  <!-- FEATURED PROJECTS -->
+  <section class="sec sec--white" id="work">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div class="stack">
+          <p class="eyebrow">Recent work</p>
+          <h2>Real projects. Real Northeast Ohio properties.</h2>
+        </div>
+        <p class="lede muted">Every photo on this site is an Edgewater job. Here are a few, with what we did on each.</p>
+      </div>
+
+      <div class="rows">
+        {rows.map((p, i) => {
+          const svc = getService(p.services[0])!;
+          return (
+            <article class:list={['row', { flip: i % 2 }]} data-reveal>
+              <a class="row__media" href={href(`/gallery/${p.slug}`)} tabindex="-1" aria-hidden="true">
+                <Img id={p.cover} sizes="(min-width: 1000px) 60vw, 100vw" widths={[640, 960, 1280, 1600]} class="img-cover" decorative />
+              </a>
+              <div class="row__body">
+                <p class="mono idx">Project {String(i + 1).padStart(2, '0')}</p>
+                <h3><a href={href(`/gallery/${p.slug}`)}>{p.title}</a></h3>
+                <dl class="spec">
+                  <div><dt>Location</dt><dd>{p.city ? `${p.city}, OH` : 'Northeast Ohio'}</dd></div>
+                  <div><dt>Service</dt><dd><a href={href(`/services/${svc.slug}`)}>{svc.short}</a></dd></div>
+                  <div><dt>Scope</dt><dd>{p.scope.join(' · ')}</dd></div>
+                  <div><dt>Result</dt><dd>{p.outcome ?? p.summary}</dd></div>
+                </dl>
+                <a class="link-arrow" href={href(`/gallery/${p.slug}`)}>View project <Icon name="arrow" size={16} class="arrow" /></a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="more-grid">
+        {more.map((p) => <ProjectCard project={p} />)}
+      </div>
+      <div class="center">
+        <a class="btn btn--ghost" href={href('/gallery')}>See all {projects.length} projects <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section class="sec sec--dark textured">
+    <div class="wrap ba-grid">
+      <div class="stack" style="--stack:1.25rem">
+        <p class="eyebrow">Transformation</p>
+        <h2>From a raw slope to a finished wall.</h2>
+        <p class="lede muted">Drag the slider to compare the same Medina backyard mid-construction and completed. Excavation, boulder placement and the planting bed were all handled by our crew.</p>
+        <a class="link-arrow" href={href('/services/retaining-walls')}>Retaining walls <Icon name="arrow" size={16} class="arrow" /></a>
+      </div>
+      <BeforeAfter pair="medina-boulder-wall" />
+    </div>
+  </section>
+
+  <!-- ESTIMATORS -->
+  <section class="sec sec--char grid-texture" id="estimators">
+    <div class="wrap est-grid">
+      <div class="est-main">
+        <p class="eyebrow">Cost estimators</p>
+        <h2>Price your project before anyone calls you.</h2>
+        <p class="lede muted">
+          Design a patio — size, finish, stamp pattern, color, fire pit, steps — and watch the starting price update as you go. No email required to look.
+        </p>
+        <div class="cluster">
+          <a class="btn btn--accent" href={href('/estimators/patio-designer')}>Open the Patio Designer <Icon name="arrow" class="arrow" /></a>
+          <span class="mono from">Patios from {money(minPatio)}</span>
+        </div>
+        <ul role="list" class="calc-list">
+          {calculators.map((c) => (
+            <li>
+              <a href={href(c.href)}>
+                <span><strong>{c.name}</strong><span class="muted">{c.d}</span></span>
+                <Icon name="arrow" size={20} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="est-visual" aria-hidden="true">
+        <PatioPlan />
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="sec" id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Why Edgewater</p>
+        <h2>What you can expect from us.</h2>
+        <p class="lede muted">Six commitments — and what customers have said about each one.</p>
+      </div>
+      <ol class="why" role="list">
+        {why.map((w, i) => (
+          <li data-reveal data-reveal-delay={String(i % 3)}>
+            <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{w.t}</h3>
+            <p class="muted">{w.d}</p>
+            {w.q && <p class="q">{w.q} <span class="mono">— {w.by}</span></p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- OWNER & CREW -->
+  <section class="sec sec--white" id="crew">
+    <div class="wrap crew">
+      <figure class="crew__media" data-reveal>
+        <Img id="richfield-concrete-sidewalk-pour" sizes="(min-width: 1000px) 50vw, 100vw" widths={[640, 960, 1280]} class="img-cover" alt="Edgewater crew member finishing a fresh concrete pour behind a home under construction" />
+        <figcaption class="caption">Edgewater crew finishing a pour — Richfield, OH</figcaption>
+      </figure>
+      <div class="crew__body stack" style="--stack:1.25rem">
+        <p class="eyebrow">The people behind the work</p>
+        <h2>Family-owned. Built on hard work.</h2>
+        <p class="lede">Edgewater Company is a family-owned excavation and hardscaping contractor built on hard work, reliability and quality craftsmanship.</p>
+        <p class="muted">From the first consultation to the final cleanup, our team is committed to clear communication, attention to detail and results that stand the test of time. An Edgewater owner walks every site — not just a foreman — and we bring the right machine for the job, from compact equipment for tight lots to full-size excavators.</p>
+        {team.length > 0 ? (
+          <ul role="list" class="team">
+            {team.map((m) => <li><strong>{m.name}</strong><span class="mono">{m.role}</span><p class="muted">{m.bio}</p></li>)}
+          </ul>
+        ) : (
+          <blockquote class="crew__quote">
+            <p>“There are contractors that you use once and never again, and then there are a rare few that you use and you save the contact and you forward it to your friends.”</p>
+            <cite class="mono">— {pull.name}, Google review</cite>
+          </blockquote>
+        )}
+        <a class="link-arrow" href={href('/about')}>About Edgewater <Icon name="arrow" size={16} class="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="sec sec--dark" id="reviews">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div class="stack">
+          <p class="eyebrow">Customer reviews</p>
+          <h2>{reviewSummary.rating.toFixed(1)} stars across {reviewSummary.count} Google reviews.</h2>
+        </div>
+        <div class="cluster">
+          <a class="btn btn--ghost" href={href('/reviews')}>Read all reviews</a>
+          <a class="btn btn--ghost" href={links.googleProfile} target="_blank" rel="noopener">View on Google</a>
+        </div>
+      </div>
+      <div class="reviews-grid">
+        {featuredReviews.map((r, i) => <div data-reveal data-reveal-delay={String(i % 3)}><ReviewCard review={r} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- AREAS -->
+  <section class="sec sec--paper2" id="areas">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div class="stack">
+          <p class="eyebrow">Service areas</p>
+          <h2>Based in Akron. Working across Northeast Ohio.</h2>
+        </div>
+        <p class="lede muted">Also serving {alsoServing.map((a) => a.name).join(', ')} and surrounding communities.</p>
+      </div>
+      <AreaList items={areas} />
+      <p class="center"><a class="link-arrow" href={href('/areas')}>All service areas <Icon name="arrow" size={16} class="arrow" /></a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq">
+    <div class="wrap faq-grid">
+      <div class="stack" style="--stack:1.25rem">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions we hear most.</h2>
+        <p class="muted">Estimates, pricing, scheduling and what to expect once the machines arrive. Something else? Call <a href={business.phone.href}>{business.phone.display}</a>.</p>
+      </div>
+      <FAQ items={generalFaqs} />
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  /* Hero */
+  .hero { position: relative; min-height: min(100svh, 940px); color: var(--paper); background: var(--ink); isolation: isolate; overflow: hidden; display: grid; }
+  .hero__media { position: absolute; inset: 0; z-index: -2; }
+  .hero__media :global(picture), .hero__media :global(img), .hero__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero__media video { z-index: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__media :global(.hero__img) { animation: drift 24s var(--ease) both; }
+  }
+  @keyframes drift { from { transform: scale(1.08); } to { transform: scale(1); } }
+  .hero__scrim {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(15, 27, 45, 0.92) 0%, rgba(15, 27, 45, 0.7) 50%, rgba(15, 27, 45, 0.25) 100%),
+      linear-gradient(0deg, rgba(15, 27, 45, 0.85) 0%, transparent 35%);
+  }
+  .hero__inner { display: grid; grid-template-rows: 1fr auto; gap: 3rem; padding-block: clamp(64px, 12vh, 140px) 28px; }
+  .hero__copy { align-self: center; display: grid; gap: 1.5rem; max-width: 900px; }
+  .hero h1 { font-size: clamp(3rem, 1.6rem + 6.4vw, 7.6rem); line-height: 0.94; font-variation-settings: 'wdth' 118; letter-spacing: -0.03em; }
+  .hero .lede { color: var(--steel); max-width: 54ch; }
+  .hero__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: end; padding-top: 1.25rem; border-top: 1px solid var(--line-dark); }
+  .hero__call { text-decoration: none; font-family: var(--font-mono); font-size: 1.05rem; }
+  .hero__call .mono { color: var(--steel-2); margin-right: 0.5rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; }
+  .hero__call:hover { color: var(--accent-bright); }
+
+  /* Featured rows */
+  .rows { display: grid; gap: clamp(48px, 7vw, 96px); }
+  .row { display: grid; gap: 1.75rem; align-items: center; }
+  .row__media { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-2); }
+  .row__media :global(img) { transition: transform 1s var(--ease); }
+  .row:hover .row__media :global(img) { transform: scale(1.03); }
+  .row__body { display: grid; gap: 1.25rem; }
+  .row__body h3 { font-size: var(--step-3); }
+  .row__body h3 a { text-decoration: none; }
+  .row__body h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .idx { font-size: 0.75rem; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; }
+  .spec { display: grid; border-top: 1px solid var(--line-strong); }
+  .spec > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+  .spec dt { font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding-top: 0.15rem; }
+  .spec dd { margin: 0; }
+  .spec dd a { font-weight: 600; }
+  @media (min-width: 1000px) {
+    .row { grid-template-columns: 1.45fr 1fr; gap: clamp(40px, 5vw, 80px); }
+    .row.flip { grid-template-columns: 1fr 1.45fr; }
+    .row.flip .row__media { order: 2; }
+  }
+  .more-grid { display: grid; gap: 2rem; margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--line); }
+  @media (min-width: 640px) { .more-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .more-grid { grid-template-columns: repeat(3, 1fr); } }
+  .center { margin-top: 2.5rem; text-align: center; }
+
+  /* Before/after */
+  .ba-grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 1000px) { .ba-grid { grid-template-columns: 0.75fr 1.5fr; gap: 4rem; } }
+
+  /* Estimators */
+  .est-grid { display: grid; gap: 3rem; align-items: center; }
+  .est-main { display: grid; gap: 1.4rem; }
+  .from { color: var(--steel); font-size: 0.85rem; }
+  .calc-list { margin-top: 1rem; border-top: 1px solid var(--line-dark); }
+  .calc-list li { border-bottom: 1px solid var(--line-dark); }
+  .calc-list a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0; text-decoration: none; }
+  .calc-list a > span { display: grid; gap: 0.15rem; }
+  .calc-list strong { font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'wdth' 110; }
+  .calc-list .muted { font-size: 0.92rem; }
+  .calc-list a:hover strong { color: var(--accent-bright); }
+  .calc-list a :global(svg) { transition: transform 0.25s var(--ease); flex: none; }
+  .calc-list a:hover :global(svg) { transform: translateX(4px); }
+  @media (min-width: 1000px) { .est-grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+
+  /* Why */
+  .why { display: grid; gap: 0; }
+  @media (min-width: 760px) { .why { grid-template-columns: repeat(2, 1fr); column-gap: 3rem; } }
+  @media (min-width: 1100px) { .why { grid-template-columns: repeat(3, 1fr); } }
+  .why li { display: grid; gap: 0.75rem; align-content: start; padding: 2rem 0 2.25rem; border-top: 1px solid var(--line-strong); }
+  .why .n { color: var(--accent); font-size: 0.78rem; }
+  .why h3 { font-size: var(--step-2); }
+  .why .q { font-size: 0.95rem; font-style: italic; padding-left: 0.9rem; border-left: 2px solid var(--accent); }
+  .why .q .mono { font-style: normal; font-size: 0.74rem; color: var(--muted); display: block; margin-top: 0.25rem; }
+
+  /* Crew */
+  .crew { display: grid; gap: 3rem; align-items: center; }
+  .crew__media { display: grid; gap: 0.6rem; }
+  .crew__media :global(picture) { aspect-ratio: 4 / 5; overflow: hidden; }
+  .crew__quote { border-left: 3px solid var(--accent); padding: 0.25rem 0 0.25rem 1.25rem; display: grid; gap: 0.6rem; font-size: var(--step-1); font-weight: 500; line-height: 1.45; }
+  .crew__quote cite { font-style: normal; font-size: 0.78rem; color: var(--muted); }
+  .team { display: grid; gap: 1rem; }
+  .team li { display: grid; gap: 0.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  @media (min-width: 1000px) { .crew { grid-template-columns: 0.9fr 1fr; gap: 5rem; } }
+
+  /* Reviews */
+  .reviews-grid { display: grid; gap: 1rem; }
+  @media (min-width: 700px) { .reviews-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .reviews-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  /* FAQ */
+  .faq-grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 1000px) { .faq-grid { grid-template-columns: 0.8fr 1.4fr; gap: 5rem; align-items: start; } .faq-grid > .stack { position: sticky; top: calc(var(--header-h) + 32px); } }
+</style>
+
+<script>
+  // Only play optional hero video when motion is welcome.
+  const v = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  if (v) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) v.remove();
+    else v.play().catch(() => v.remove());
+  }
+</script>

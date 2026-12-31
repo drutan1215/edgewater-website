@@ -1,0 +1,84 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Img from '../../components/Img.astro';
+import CTA from '../../components/CTA.astro';
+import type { PhotoId } from '../../config/photos';
+import { breadcrumbs } from '../../lib/schema';
+import { href } from '../../lib/url';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Resource Center', path: '/blog' },
+];
+const articles = (await getCollection('resources')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [lead, ...rest] = articles;
+---
+
+<Base
+  title="Resource Center | Concrete, Drainage & Excavation Guides for NE Ohio"
+  description="Straight answers to the questions Northeast Ohio homeowners ask about concrete driveways, stamped patios, yard drainage, grading and excavation."
+  path="/blog"
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <PageHero
+    title="Resource Center"
+    eyebrow="Guides for homeowners"
+    lede="Straight answers to the questions we get on site every week — costs, materials, drainage, grading and what to expect."
+    photo="hinckley-concrete-patio-installation"
+    trail={trail}
+    size="sm"
+    primary={false}
+    secondary={false}
+  />
+
+  <section class="sec">
+    <div class="wrap">
+      {lead && (
+        <a class="lead" href={href(`/blog/${lead.id}`)}>
+          <div class="lead__img"><Img id={lead.data.hero as PhotoId} sizes="(min-width: 1000px) 55vw, 100vw" widths={[640, 960, 1280]} class="img-cover" decorative /></div>
+          <div class="lead__body">
+            <span class="mono cat">{lead.data.category}</span>
+            <h2>{lead.data.title}</h2>
+            <p class="muted">{lead.data.description}</p>
+            <span class="link-arrow">Read the guide</span>
+          </div>
+        </a>
+      )}
+      <ul role="list" class="list">
+        {rest.map((a) => (
+          <li>
+            <a href={href(`/blog/${a.id}`)}>
+              <div class="thumb"><Img id={a.data.hero as PhotoId} sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700]} class="img-cover" decorative /></div>
+              <span class="mono cat">{a.data.category}</span>
+              <h2 class="h4">{a.data.title}</h2>
+              <p class="muted">{a.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <CTA />
+</Base>
+
+<style>
+  .lead { display: grid; gap: 2rem; text-decoration: none; margin-bottom: 4rem; align-items: center; }
+  @media (min-width: 1000px) { .lead { grid-template-columns: 1.2fr 1fr; gap: 4rem; } }
+  .lead__img { aspect-ratio: 16 / 10; overflow: hidden; }
+  .lead__body { display: grid; gap: 1rem; }
+  .lead h2 { font-size: var(--step-3); }
+  .lead:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; }
+  .cat { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+  .list { display: grid; gap: 2.5rem 2rem; }
+  @media (min-width: 640px) { .list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .list { grid-template-columns: repeat(3, 1fr); } }
+  .list a { display: grid; gap: 0.6rem; text-decoration: none; align-content: start; }
+  .thumb { aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: 0.4rem; }
+  .thumb :global(img), .lead__img :global(img) { transition: transform 0.8s var(--ease); }
+  .list a:hover .thumb :global(img), .lead:hover .lead__img :global(img) { transform: scale(1.04); }
+  .list h2 { line-height: 1.25; }
+  .list a:hover h2 { text-decoration: underline; }
+  .list .muted { font-size: 0.93rem; }
+</style>

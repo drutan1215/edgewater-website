@@ -1,0 +1,81 @@
+---
+import Estimator from '../../layouts/Estimator.astro';
+import EstimateSummary from '../../components/EstimateSummary.astro';
+import { gravelDriveway as g } from '../../config/pricing';
+import { estimateGravel } from '../../lib/estimators';
+const initialEst = estimateGravel({ length: 120, width: 12, depth: g.defaultDepth, materialId: g.materials[0].id, prep: 'light', fabric: false, culvert: false });
+---
+
+<Estimator
+  title="Gravel Driveway Estimator"
+  metaTitle="Gravel Driveway Calculator — Tons & Cost | Northeast Ohio"
+  description="Calculate how many tons of gravel your driveway needs by length, width and depth, compare #304, #411, #57 and recycled stone, and see a preliminary installed cost."
+  path="/estimators/gravel-driveway"
+  lede="Work out how much stone your driveway needs and a preliminary installed range — including the prep that keeps gravel from rutting."
+  photo="hinckley-gravel-driveway-grading"
+>
+  <form data-form novalidate>
+    <fieldset>
+      <legend><span class="mono">01</span> Driveway size</legend>
+      <div class="row2">
+        <div class="field"><label for="len">Length (ft)</label><input class="input" id="len" name="length" type="number" inputmode="numeric" min="5" max="5000" value="120" /></div>
+        <div class="field"><label for="wid">Width (ft)</label><input class="input" id="wid" name="width" type="number" inputmode="numeric" min="5" max="60" value="12" /></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">02</span> Stone depth</legend>
+      <div class="opts">
+        {g.depths.map((d) => (
+          <label class="opt"><input type="radio" name="depth" value={String(d)} checked={d === g.defaultDepth} /><span class="opt__box"><span class="opt__title">{d} in</span><span class="opt__meta">{d <= 4 ? 'Top-dress existing' : d <= 6 ? 'Typical new drive' : 'Soft ground / heavy use'}</span></span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">03</span> Material</legend>
+      <div class="opts opts--wide">
+        {g.materials.map((m, i) => (
+          <label class="opt"><input type="radio" name="materialId" value={m.id} checked={i === 0} /><span class="opt__box"><span class="opt__title">{m.name}</span><span class="opt__meta">{m.note}</span></span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">04</span> Site preparation</legend>
+      <div class="opts opts--wide">
+        {Object.entries(g.prep).map(([id, p], i) => (
+          <label class="opt"><input type="radio" name="prep" value={id} checked={id === 'light'} /><span class="opt__box"><span class="opt__title">{p.name}</span></span></label>
+        ))}
+      </div>
+      <label class="check"><input type="checkbox" name="fabric" /><span class="t"><strong>Geotextile fabric</strong><small>Separates stone from soft clay so it doesn’t sink — recommended on wet ground</small></span></label>
+      <label class="check"><input type="checkbox" name="culvert" /><span class="t"><strong>Driveway culvert</strong><small>If the drive crosses a roadside ditch</small></span></label>
+    </fieldset>
+  </form>
+  <EstimateSummary slot="summary" title="Gravel driveway" status={g.status} showPrices={g.showPrices} initial={initialEst} mode="range" />
+</Estimator>
+
+<script>
+  import { estimateGravel, type GravelInput } from '../../lib/estimators';
+  import { gravelDriveway as g } from '../../config/pricing';
+  import { renderSummary, readForm, writeForm, save, load, clear, quoteUrl } from '../../scripts/estimator-ui';
+  const KEY = 'gravel-driveway';
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+  const quote = summary.querySelector<HTMLAnchorElement>('[data-quote]')!;
+  const defaults = readForm(form);
+  const saved = load<Record<string, string | boolean>>(KEY);
+  if (saved) writeForm(form, saved);
+  function update() {
+    const d = readForm(form);
+    const est = estimateGravel({
+      length: Number(d.length), width: Number(d.width), depth: Number(d.depth), materialId: String(d.materialId),
+      prep: String(d.prep) as GravelInput['prep'], fabric: Boolean(d.fabric), culvert: Boolean(d.culvert),
+    });
+    renderSummary(summary, est, { showPrices: g.showPrices, mode: 'range', title: 'Gravel driveway' });
+    quote.href = quoteUrl({ tool: 'Gravel driveway estimator', service: 'driveways', estimate: est, showPrices: g.showPrices, mode: 'range', status: g.status });
+    save(KEY, d);
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  summary.querySelector('[data-reset]')?.addEventListener('click', () => { clear(KEY); writeForm(form, defaults); update(); });
+  update();
+</script>

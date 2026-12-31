@@ -1,0 +1,81 @@
+---
+/**
+ * Reusable before/after comparison. Pass a key from `beforeAfterPairs`
+ * (src/config/projects.ts). Keyboard accessible via a native range input;
+ * without JS both images show side by side.
+ */
+import Img from './Img.astro';
+import { beforeAfterPairs } from '../config/projects';
+import { photo } from '../config/photos';
+import { href } from '../lib/url';
+
+interface Props { pair: string; showLink?: boolean }
+const { pair, showLink = true } = Astro.props;
+const ba = beforeAfterPairs[pair];
+if (!ba) throw new Error(`Unknown before/after pair "${pair}"`);
+const uid = `ba-${pair}`;
+---
+
+<figure class="ba" data-ba>
+  <div class="frame" style="--pos: 50%">
+    <div class="layer before">
+      <Img id={ba.before} sizes="(min-width: 1100px) 1100px, 100vw" widths={[640, 960, 1280, 1600]} class="img-cover" alt={`${ba.beforeLabel}: ${photo(ba.before).alt}`} />
+      <span class="lbl lbl--l mono">{ba.beforeLabel}</span>
+    </div>
+    <div class="layer after">
+      <Img id={ba.after} sizes="(min-width: 1100px) 1100px, 100vw" widths={[640, 960, 1280, 1600]} class="img-cover" alt={`${ba.afterLabel}: ${photo(ba.after).alt}`} />
+      <span class="lbl lbl--r mono">{ba.afterLabel}</span>
+    </div>
+    <div class="handle" aria-hidden="true"><span></span></div>
+    <label class="sr-only" for={uid}>Drag to compare {ba.beforeLabel.toLowerCase()} and {ba.afterLabel.toLowerCase()} photos</label>
+    <input id={uid} class="range" type="range" min="0" max="100" value="50" step="1" />
+  </div>
+  <figcaption class="caption">
+    {ba.caption}
+    {showLink && ba.project && <> <a href={href(`/gallery/${ba.project}`)}>View the project</a></>}
+  </figcaption>
+</figure>
+
+<style>
+  .ba { display: grid; gap: 0.75rem; }
+  .frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ink); user-select: none; touch-action: pan-y; }
+  @media (min-width: 900px) { .frame { aspect-ratio: 16 / 10; } }
+  .layer { position: absolute; inset: 0; }
+  .layer :global(picture), .layer :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .after { clip-path: inset(0 0 0 var(--pos)); }
+  .lbl { position: absolute; top: 14px; padding: 0.35rem 0.65rem; background: rgba(15, 27, 45, 0.88); color: var(--paper); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .lbl--l { left: 14px; }
+  .lbl--r { right: 14px; background: var(--accent); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--paper); pointer-events: none; }
+  .handle span {
+    position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%);
+    background: var(--paper); border-radius: 50%; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  }
+  .handle span::before, .handle span::after {
+    content: ''; position: absolute; top: 50%; width: 0; height: 0; border: 6px solid transparent; transform: translateY(-50%);
+  }
+  .handle span::before { left: 9px; border-right-color: var(--ink); }
+  .handle span::after { right: 9px; border-left-color: var(--ink); }
+  .range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .range:focus-visible ~ .handle span, .frame:has(.range:focus-visible) .handle span { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .caption a { color: inherit; font-weight: 600; }
+
+  /* No-JS: show both halves side by side */
+  :global(html:not(.js)) .frame { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; }
+  :global(html:not(.js)) .layer { position: relative; aspect-ratio: 4 / 3; clip-path: none; }
+  :global(html:not(.js)) .handle, :global(html:not(.js)) .range { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((root) => {
+    const frame = root.querySelector<HTMLElement>('.frame');
+    const range = root.querySelector<HTMLInputElement>('.range');
+    if (!frame || !range) return;
+    const set = (v: number) => {
+      frame.style.setProperty('--pos', `${v}%`);
+      range.setAttribute('aria-valuetext', `${Math.round(v)}% after photo revealed`);
+    };
+    range.addEventListener('input', () => set(Number(range.value)));
+    set(Number(range.value));
+  });
+</script>

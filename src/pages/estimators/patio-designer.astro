@@ -1,0 +1,286 @@
+---
+import Estimator from '../../layouts/Estimator.astro';
+import EstimateSummary from '../../components/EstimateSummary.astro';
+import Img from '../../components/Img.astro';
+import { patio } from '../../config/pricing';
+import { money, patioBasePrice, estimatePatio } from '../../lib/estimators';
+const initialEst = estimatePatio({ sizeId: '15x20', finish: 'broom', border: false, removal: false, firePit: false, steps: 0 });
+import { renderPatioSvg, renderSwatch } from '../../lib/patio-svg';
+
+const initialSvg = renderPatioSvg({ length: 20, width: 15, finish: 'broom' }, 'live');
+const sideSvg = renderPatioSvg({ length: 20, width: 15, finish: 'broom' }, 'side');
+---
+
+<Estimator
+  title="Concrete Patio Designer"
+  metaTitle="Concrete Patio Designer & Cost Estimator | Akron, OH"
+  description="Design a broom-finish or stamped concrete patio online. Choose size, stamp pattern, color, border, fire pit, steps and concrete removal and see Edgewater’s starting price instantly."
+  path="/estimators/patio-designer"
+  lede="Choose a size, finish, pattern, color and upgrades. The drawing and starting price update as you go — no contact information needed until you want a quote."
+  photo="medina-stamped-patio-firepit-gazebo"
+>
+  <form class="designer" data-form novalidate aria-describedby="designer-help">
+    <p id="designer-help" class="sr-only">Changing any option updates the patio drawing and the estimate summary.</p>
+
+    <figure class="preview preview--inline">
+      <div class="preview__svg" data-preview data-uid="live" set:html={initialSvg} />
+      <figcaption class="caption">Conceptual plan view — your layout is confirmed on site. Steps are drawn from the house door.</figcaption>
+    </figure>
+
+    <fieldset>
+      <legend><span class="mono">01</span> Patio size</legend>
+      <div class="opts">
+        {patio.sizes.map((s, i) => (
+          <label class="opt">
+            <input type="radio" name="sizeId" value={s.id} checked={s.id === '15x20'} />
+            <span class="opt__box">
+              <span class="opt__title">{s.width} × {s.length} ft</span>
+              <span class="opt__meta">{s.width * s.length} sq ft</span>
+              <span class="opt__price">from {money(s.broom)}</span>
+            </span>
+          </label>
+        ))}
+        <label class="opt">
+          <input type="radio" name="sizeId" value="custom" />
+          <span class="opt__box"><span class="opt__title">Custom size</span><span class="opt__meta">Enter your dimensions</span></span>
+        </label>
+      </div>
+      <div class="row2" data-custom hidden>
+        <div class="field">
+          <label for="cw">Depth from house (ft)</label>
+          <input class="input" id="cw" name="width" type="number" inputmode="numeric" min={patio.customLimits.minFeet} max={patio.customLimits.maxFeet} value="16" />
+        </div>
+        <div class="field">
+          <label for="cl">Length along house (ft)</label>
+          <input class="input" id="cl" name="length" type="number" inputmode="numeric" min={patio.customLimits.minFeet} max={patio.customLimits.maxFeet} value="24" />
+        </div>
+        <p class="hint" style="grid-column:1/-1">Between {patio.customLimits.minFeet} and {patio.customLimits.maxFeet} ft. Not sure? Pick the closest size — we measure on site.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="mono">02</span> Concrete finish</legend>
+      <div class="opts opts--wide">
+        {(['broom', 'stamped'] as const).map((f) => (
+          <label class="opt">
+            <input type="radio" name="finish" value={f} checked={f === 'broom'} />
+            <span class="opt__box">
+              <span class="opt__title">{patio.finishes[f].name}</span>
+              <span class="opt__meta">{patio.finishes[f].description}</span>
+              <span class="opt__price" data-finish-price={f}>from {money(patioBasePrice(300, f))} at 15 × 20</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div class="finish-photos">
+        <figure><Img id="broom-patio-covered-deck" sizes="300px" widths={[300, 600]} class="img-cover" /><figcaption class="caption">Broom finish — Edgewater project</figcaption></figure>
+        <figure><Img id="akron-stamped-patio-brick-home" sizes="300px" widths={[300, 600]} class="img-cover" /><figcaption class="caption">Stamped — Edgewater project, Akron</figcaption></figure>
+      </div>
+    </fieldset>
+
+    <fieldset data-stamped hidden>
+      <legend><span class="mono">03</span> Stamp pattern</legend>
+      <div class="opts">
+        {patio.patterns.map((p, i) => (
+          <label class="opt">
+            <input type="radio" name="patternId" value={p.id} checked={i === 0} />
+            <span class="opt__box">
+              <span class="swatch" set:html={renderSwatch(p.id, '#c4a276')} />
+              <span class="opt__title">{p.name}</span>
+              <span class="opt__price">{p.surchargePerSqft ? `+${money(p.surchargePerSqft)}/sq ft` : 'Included'}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset data-stamped hidden>
+      <legend><span class="mono">04</span> Color</legend>
+      <div class="opts">
+        {patio.colors.map((c, i) => (
+          <label class="opt">
+            <input type="radio" name="colorId" value={c.id} checked={i === 0} />
+            <span class="opt__box">
+              <span class="chip-color" style={`background:${c.hex}`}></span>
+              <span class="opt__title">{c.name}</span>
+              <span class="opt__price">Included</span>
+            </span>
+          </label>
+        ))}
+        <label class="opt">
+          <input type="radio" name="colorId" value="premium-custom" />
+          <span class="opt__box">
+            <span class="chip-color chip-color--multi"></span>
+            <span class="opt__title">Premium custom color</span>
+            <span class="opt__price">+{money(patio.premiumCustomColor)}</span>
+          </span>
+        </label>
+      </div>
+      <div class="field" data-color-note hidden>
+        <label for="cnote">Describe the color you have in mind</label>
+        <input class="input" id="cnote" name="customColorNote" type="text" maxlength="120" placeholder="e.g. match our brick, warm gray with charcoal release" />
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="mono" data-up-num>03</span> Upgrades</legend>
+      <label class="check">
+        <input type="checkbox" name="border" />
+        <span class="t"><strong>Decorative stamped border</strong><small>A contrasting stamped band that frames the patio · {money(patio.borderPerLinearFoot)} per linear ft</small></span>
+      </label>
+      <div class="field sub" data-border-ft hidden>
+        <label for="bft">Border length (linear ft)</label>
+        <input class="input" id="bft" name="borderFeet" type="number" inputmode="numeric" min="1" />
+        <span class="hint">Defaults to the full perimeter.</span>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="removal" />
+        <span class="t"><strong>Existing concrete removal</strong><small>We break out and haul away the old slab · {money(patio.removalPerSqft)} per sq ft</small></span>
+      </label>
+      <div class="field sub" data-removal-ft hidden>
+        <label for="rsq">Area to remove (sq ft)</label>
+        <input class="input" id="rsq" name="removalSqft" type="number" inputmode="numeric" min="1" />
+        <span class="hint">Defaults to the new patio size.</span>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="firePit" />
+        <span class="t"><strong>Built-in fire pit</strong><small>+{money(patio.firePit)}</small></span>
+      </label>
+      <div class="field">
+        <span class="label" id="steps-l">Concrete steps <span class="muted">· {money(patio.perStep)} per step</span></span>
+        <div class="opts steps" role="radiogroup" aria-labelledby="steps-l">
+          {Array.from({ length: patio.maxSteps + 1 }, (_, n) => (
+            <label class="opt">
+              <input type="radio" name="steps" value={String(n)} checked={n === 0} />
+              <span class="opt__box"><span class="opt__title">{n === 0 ? 'No steps' : `${n} step${n > 1 ? 's' : ''}`}</span>{n > 0 && <span class="opt__price">{money(n * patio.perStep)}</span>}</span>
+            </label>
+          ))}
+          <label class="opt">
+            <input type="radio" name="steps" value="custom" />
+            <span class="opt__box"><span class="opt__title">Custom</span><span class="opt__price">At consult</span></span>
+          </label>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+  <EstimateSummary slot="summary" title="Concrete patio" status={patio.status} showPrices={patio.showPrices} included={patio.included} initial={initialEst} mode="start">
+    <figure slot="preview" class="preview preview--side" aria-hidden="true">
+      <div class="preview__svg" data-preview data-uid="side" set:html={sideSvg} />
+    </figure>
+  </EstimateSummary>
+</Estimator>
+
+<style>
+  .preview { display: grid; gap: 0.5rem; }
+  .preview__svg { background: #e9ece4; border: 1px solid var(--line); }
+  .preview__svg :global(svg) { width: 100%; height: auto; }
+  .preview--side { display: none; }
+  @media (min-width: 1000px) { .preview--inline { display: none; } .preview--side { display: grid; } }
+  .finish-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .finish-photos figure { display: grid; gap: 0.35rem; }
+  .finish-photos :global(picture) { aspect-ratio: 3 / 2; overflow: hidden; height: auto; }
+  .swatch { display: block; margin-bottom: 0.4rem; border: 1px solid var(--line); }
+  .swatch :global(svg) { width: 100%; height: auto; }
+  .chip-color { display: block; height: 40px; margin-bottom: 0.4rem; border: 1px solid var(--line); }
+  .chip-color--multi { background: linear-gradient(90deg, #b4b2ad, #6a6b70, #b06f4d, #d5d4cf, #8b6a50); }
+  .steps { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+</style>
+
+<script>
+  import { estimatePatio, patioBasePrice, patioDimensions, money, type PatioInput } from '../../lib/estimators';
+  import { renderPatioSvg } from '../../lib/patio-svg';
+  import { patio } from '../../config/pricing';
+  import { renderSummary, readForm, writeForm, save, load, clear, quoteUrl } from '../../scripts/estimator-ui';
+
+  const KEY = 'patio';
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+  const previews = [...document.querySelectorAll<HTMLElement>('[data-preview]')];
+  const quote = summary.querySelector<HTMLAnchorElement>('[data-quote]')!;
+  const defaults = readForm(form);
+
+  const saved = load<Record<string, string | boolean>>(KEY);
+  if (saved) writeForm(form, saved);
+
+  function toInput(d: Record<string, string | boolean>): PatioInput {
+    const num = (v: unknown) => (v === '' || v === undefined ? undefined : Number(v));
+    return {
+      sizeId: String(d.sizeId),
+      width: num(d.width),
+      length: num(d.length),
+      finish: d.finish === 'stamped' ? 'stamped' : 'broom',
+      patternId: String(d.patternId ?? ''),
+      colorId: String(d.colorId ?? ''),
+      customColorNote: String(d.customColorNote ?? '').trim(),
+      border: Boolean(d.border),
+      borderFeet: num(d.borderFeet),
+      removal: Boolean(d.removal),
+      removalSqft: num(d.removalSqft),
+      firePit: Boolean(d.firePit),
+      steps: d.steps === 'custom' ? 'custom' : Number(d.steps || 0),
+    };
+  }
+
+  const show = (sel: string, on: boolean) => form.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.hidden = !on));
+
+  function update() {
+    const d = readForm(form);
+    const input = toInput(d);
+    const stamped = input.finish === 'stamped';
+    show('[data-custom]', input.sizeId === 'custom');
+    show('[data-stamped]', stamped);
+    show('[data-color-note]', stamped && input.colorId === 'premium-custom');
+    show('[data-border-ft]', input.border);
+    show('[data-removal-ft]', input.removal);
+    const up = form.querySelector('[data-up-num]');
+    if (up) up.textContent = stamped ? '05' : '03';
+
+    const dim = patioDimensions(input);
+    // finish tile prices follow the chosen size
+    form.querySelectorAll<HTMLElement>('[data-finish-price]').forEach((el) => {
+      const f = el.dataset.finishPrice as 'broom' | 'stamped';
+      el.textContent = `from ${money(patioBasePrice(dim.sqft, f))} at ${dim.width} × ${dim.length}`;
+    });
+    // sensible placeholders for optional quantity inputs
+    const bft = form.querySelector<HTMLInputElement>('#bft');
+    if (bft) { bft.placeholder = String(2 * (dim.width + dim.length)); bft.max = String(2 * (dim.width + dim.length)); }
+    const rsq = form.querySelector<HTMLInputElement>('#rsq');
+    if (rsq) rsq.placeholder = String(dim.sqft);
+
+    const est = estimatePatio(input);
+    const color = stamped
+      ? input.colorId === 'premium-custom'
+        ? '#9c8a78'
+        : (patio.colors.find((c) => c.id === input.colorId) ?? patio.colors[0]).hex
+      : '#c9c7c1';
+    const drawing = {
+      length: dim.length,
+      width: dim.width,
+      finish: input.finish,
+      pattern: input.patternId,
+      color,
+      border: input.border,
+      removal: input.removal,
+      firePit: input.firePit,
+      steps: input.steps,
+      label: stamped ? `STAMPED · ${(patio.patterns.find((p) => p.id === input.patternId) ?? patio.patterns[0]).name.toUpperCase()}` : 'BROOM FINISH',
+    };
+    previews.forEach((el) => (el.innerHTML = renderPatioSvg(drawing, el.dataset.uid)));
+    renderSummary(summary, est, { showPrices: patio.showPrices, mode: 'start', title: 'Concrete patio' });
+    quote.href = quoteUrl({ tool: 'Patio designer', service: 'patios', estimate: est, showPrices: patio.showPrices, mode: 'start', status: patio.status });
+    save(KEY, d);
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  summary.querySelector('[data-reset]')?.addEventListener('click', () => {
+    clear(KEY);
+    form.reset();
+    writeForm(form, defaults);
+    update();
+    form.querySelector<HTMLInputElement>('input')?.focus();
+  });
+  update();
+</script>

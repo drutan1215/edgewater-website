@@ -1,0 +1,39 @@
+---
+import Img from './Img.astro';
+import type { Project } from '../config/projects';
+import { categoryLabels } from '../config/services';
+import { href } from '../lib/url';
+
+interface Props { project: Project; headingLevel?: 'h2' | 'h3'; sizes?: string }
+const { project: p, headingLevel = 'h3', sizes = '(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 100vw' } = Astro.props;
+const H = headingLevel;
+---
+
+<article class="pcard" data-categories={p.categories.join(' ')}>
+  <a href={href(`/gallery/${p.slug}`)}>
+    <div class="media">
+      <Img id={p.cover} sizes={sizes} widths={[400, 640, 900, 1200]} class="img-cover" />
+      {p.photos.length > 1 && <span class="count mono">{p.photos.length} photos</span>}
+    </div>
+    <div class="body">
+      <p class="meta mono">{p.city ? `${p.city}, OH` : 'Northeast Ohio'} · {categoryLabels[p.categories[0]]}</p>
+      <H class="title">{p.title}</H>
+      <p class="sum">{p.summary}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .pcard a { display: grid; text-decoration: none; color: inherit; height: 100%; }
+  .media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-2); }
+  .media :global(img) { transition: transform 0.9s var(--ease); }
+  .pcard a:hover .media :global(img) { transform: scale(1.04); }
+  .count { position: absolute; right: 10px; bottom: 10px; background: rgba(15, 27, 45, 0.85); color: var(--paper); padding: 0.25rem 0.5rem; font-size: 0.7rem; }
+  .body { padding: 1rem 0 0.25rem; display: grid; gap: 0.35rem; align-content: start; }
+  .meta { font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .title { font-size: var(--step-1); font-variation-settings: 'wdth' 108; line-height: 1.2; }
+  .pcard a:hover .title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .sum { font-size: 0.93rem; color: var(--muted); }
+  :global(.sec--dark) .sum { color: var(--steel); }
+  :global(.sec--dark) .meta { color: var(--accent-bright); }
+</style>

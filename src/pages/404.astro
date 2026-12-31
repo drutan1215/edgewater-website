@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { business } from '../config/site';
+import { services } from '../config/services';
+import { href } from '../lib/url';
+---
+
+<Base title="Page Not Found" description="The page you were looking for could not be found." path="/404" noindex>
+  <section class="sec nf on-dark grid-texture">
+    <div class="wrap wrap--narrow stack" style="--stack:1.5rem">
+      <p class="eyebrow">Error 404</p>
+      <h1>Nothing dug up here<span class="accent-dot">.</span></h1>
+      <p class="lede">That page doesn’t exist — it may have moved when we rebuilt the site. Try one of these, or call <a href={business.phone.href}>{business.phone.display}</a>.</p>
+      <div class="cluster">
+        <a class="btn btn--accent" href={href('/')}>Home <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--ghost" href={href('/gallery')}>Projects</a>
+        <a class="btn btn--ghost" href={href('/contact')}>Get an estimate</a>
+      </div>
+      <ul role="list" class="cluster svc">{services.map((s) => <li><a href={href(`/services/${s.slug}`)}>{s.short}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { background-color: var(--ink); color: var(--paper); min-height: 70vh; }
+  h1 { font-size: var(--step-5); }
+  .lede { color: var(--steel); }
+  .lede a { color: var(--accent-bright); }
+  .svc a { color: var(--steel); }
+</style>

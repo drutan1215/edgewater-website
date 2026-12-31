@@ -1,0 +1,98 @@
+---
+/** Persistent estimate panel shared by all estimators. Filled by estimator-ui.ts. */
+import Icon from './Icon.astro';
+import { disclaimer, type PricingStatus } from '../config/pricing';
+import { business } from '../config/site';
+import { money, type Estimate } from '../lib/estimators';
+
+interface Props {
+  title: string;
+  status: PricingStatus;
+  showPrices: boolean;
+  included?: string[];
+  /** Server-rendered default estimate (prevents layout shift before JS runs) */
+  initial?: Estimate;
+  mode?: 'start' | 'range';
+}
+const { title, status, showPrices, included, initial, mode = 'start' } = Astro.props;
+const initialTotal = !initial ? '—' : !showPrices ? 'Request a quote' : mode === 'range' && initial.low !== undefined ? `${money(initial.low)} – ${money(initial.high!)}` : money(initial.total);
+const totalLabel = !showPrices ? 'Pricing' : mode === 'range' ? 'Preliminary range' : 'Starting at';
+---
+
+<aside class="summary" aria-labelledby="sum-h" data-summary>
+  <slot name="preview" />
+  <div class="summary__in">
+    <p class="mono kicker">Your estimate</p>
+    <h2 id="sum-h" class="h4">{title}</h2>
+
+    {status === 'placeholder' && showPrices && (
+      <p class="notice notice--warn" role="note">
+        <strong>Sample pricing.</strong> These rates are placeholders that Edgewater has not yet approved. Use them for rough planning only.
+      </p>
+    )}
+
+    <ul class="items" role="list" data-items aria-live="polite">
+      {initial?.items.map((i) => (
+        <li><span><strong>{i.label}</strong>{i.detail && <small>{i.detail}</small>}</span><b>{!showPrices ? '' : i.amount === null ? 'At consult' : money(i.amount)}</b></li>
+      ))}
+    </ul>
+
+    <div class="total">
+      <span class="mono" data-total-label>{totalLabel}</span>
+      <output data-total aria-live="polite">{initialTotal}</output>
+    </div>
+    <ul class="notes" role="list" data-notes></ul>
+
+    <div class="acts">
+      <a class="btn btn--accent btn--block" href="#" data-quote>Request a quote with this estimate <Icon name="arrow" class="arrow" /></a>
+      <button type="button" class="btn btn--ghost btn--block btn--sm" data-reset>Reset selections</button>
+    </div>
+
+    {included && (
+      <details class="incl">
+        <summary>Included in every starting price</summary>
+        <ul role="list">{included.map((i) => <li><Icon name="check" size={16} /> {i}</li>)}</ul>
+      </details>
+    )}
+
+    <p class="disc">{disclaimer} Questions? Call <a href={business.phone.href}>{business.phone.display}</a>.</p>
+  </div>
+</aside>
+
+<div class="mini" aria-hidden="true">
+  <span><small class="mono">Estimate</small><b data-mini-total>{initialTotal}</b></span>
+  <a href="#sum-h" class="btn btn--accent btn--sm" tabindex="-1">Summary</a>
+</div>
+
+<style>
+  .summary { align-self: start; display: grid; gap: 1rem; }
+  .summary__in { background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--ink); padding: 1.5rem; display: grid; gap: 1rem; }
+  @media (min-width: 1000px) { .summary { position: sticky; top: calc(var(--header-h) + 20px); max-height: calc(100vh - var(--header-h) - 40px); overflow-y: auto; overscroll-behavior: contain; } }
+  .kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+  .items { display: grid; border-top: 1px solid var(--line); }
+  .items :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
+  .items :global(li span) { display: grid; gap: 0.1rem; }
+  .items :global(small) { color: var(--muted); font-size: 0.8rem; }
+  .items :global(b) { font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+  .total { display: grid; gap: 0.1rem; padding: 0.75rem 0 0.25rem; }
+  .total .mono { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .total output { font-family: var(--font-mono); font-size: clamp(1.7rem, 1.4rem + 1vw, 2.3rem); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+  .notes { display: grid; gap: 0.3rem; font-size: 0.84rem; color: var(--muted); }
+  .notes:empty { display: none; }
+  .acts { display: grid; gap: 0.6rem; }
+  .incl summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+  .incl ul { display: grid; gap: 0.35rem; margin-top: 0.75rem; font-size: 0.88rem; }
+  .incl li { display: flex; gap: 0.5rem; }
+  .incl :global(svg) { color: var(--accent); flex: none; margin-top: 0.2rem; }
+  .disc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .mini {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom)); background: var(--ink); color: var(--paper);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+  }
+  .mini span { display: grid; }
+  .mini small { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--steel-2); }
+  .mini b { font-family: var(--font-mono); font-weight: 500; font-size: 1.15rem; }
+  @media (min-width: 1000px) { .mini { display: none; } }
+  @media (max-width: 999px) { :global(body) { padding-bottom: 72px; } }
+</style>

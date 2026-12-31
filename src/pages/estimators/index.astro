@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PatioPlan from '../../components/PatioPlan.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import { patio, concreteDriveway, gravelDriveway, siteWork, disclaimer } from '../../config/pricing';
+import { breadcrumbs } from '../../lib/schema';
+import { href } from '../../lib/url';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Cost Estimators', path: '/estimators' },
+];
+const tools = [
+  { href: '/estimators/concrete-driveway', name: 'Concrete Driveway', d: 'Length, width, thickness, finish, tear-out of the old drive, walkways and parking pads.', status: concreteDriveway.status },
+  { href: '/estimators/gravel-driveway', name: 'Gravel Driveway', d: 'Tons of stone by depth and material, plus grading, fabric and culvert options.', status: gravelDriveway.status },
+  { href: '/estimators/grading-excavation', name: 'Grading & Excavation', d: 'Regrading, leveling, drainage, pads, foundations, trenches, clearing and walls.', status: siteWork.status },
+];
+---
+
+<Base
+  title="Project Cost Estimators | Patios, Driveways & Grading"
+  description="Free online cost estimators from Edgewater Company: concrete patio designer, concrete and gravel driveway calculators and a grading & excavation questionnaire."
+  path="/estimators"
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <PageHero
+    title="Cost Estimators"
+    eyebrow="Plan before you call"
+    lede="Explore what your project might cost — no email, no phone number, no sales call. When you’re ready, send your configuration with a quote request."
+    photo="akron-stamped-concrete-patio-seatwall"
+    trail={trail}
+    size="sm"
+    primary={false}
+    secondary={false}
+  />
+
+  <section class="sec sec--char grid-texture">
+    <div class="wrap feature">
+      <div class="stack" style="--stack:1.25rem">
+        <p class="eyebrow">Featured</p>
+        <h2>Concrete Patio Designer</h2>
+        <p class="lede muted">Pick a size, broom or stamped finish, six stamp patterns, colors, border, fire pit, steps and old-concrete removal. The drawing and itemized starting price update live.</p>
+        <p class="mono status">{patio.status === 'published' ? 'Uses Edgewater’s published starting prices' : 'Sample pricing'}</p>
+        <a class="btn btn--accent" href={href('/estimators/patio-designer')}>Design your patio <Icon name="arrow" class="arrow" /></a>
+      </div>
+      <PatioPlan />
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <ul role="list" class="tools">
+        {tools.map((t, i) => (
+          <li data-reveal data-reveal-delay={String(i)}>
+            <a href={href(t.href)}>
+              <span class="mono n">{String(i + 2).padStart(2, '0')}</span>
+              <h2 class="h3">{t.name}</h2>
+              <p class="muted">{t.d}</p>
+              {t.status === 'placeholder' && <span class="tag">Sample pricing</span>}
+              <span class="go">Open estimator <Icon name="arrow" size={16} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="disc muted">{disclaimer}</p>
+    </div>
+  </section>
+
+  <CTA title="Rather talk it through?" text="Estimators are a starting point. A free site visit gets you a written price for your actual property." />
+</Base>
+
+<style>
+  .feature { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 1000px) { .feature { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .status { font-size: 0.8rem; color: var(--steel-2); }
+  .tools { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .tools { grid-template-columns: repeat(3, 1fr); } }
+  .tools a { display: grid; gap: 0.8rem; align-content: start; height: 100%; padding: 1.75rem; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--ink); text-decoration: none; transition: border-color 0.2s; }
+  .tools a:hover { border-top-color: var(--accent); }
+  .tools .n { color: var(--accent); font-size: 0.78rem; }
+  .tools .tag { justify-self: start; color: #8a5a00; }
+  .go { display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 700; margin-top: 0.5rem; }
+  .disc { margin-top: 2rem; font-size: 0.88rem; max-width: 80ch; }
+</style>

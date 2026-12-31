@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import AreaList from '../../components/AreaList.astro';
+import CTA from '../../components/CTA.astro';
+import { areas, alsoServing } from '../../config/areas';
+import { business } from '../../config/site';
+import { breadcrumbs } from '../../lib/schema';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Service Areas', path: '/areas' },
+];
+const counties = [...new Set(areas.map((a) => a.county))];
+---
+
+<Base
+  title="Service Areas | Excavation & Concrete Across Northeast Ohio"
+  description="Edgewater Company is based in Akron and serves Bath, Medina, Richfield, Brecksville, Wadsworth, Norton, Hinckley, Cleveland, Independence, Avon and North Olmsted."
+  path="/areas"
+  includeBusinessSchema
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <PageHero
+    title="Service Areas"
+    eyebrow={counties.join(' · ')}
+    lede="Based in Akron and proudly working across the region — from compact city lots to wooded acreage."
+    photo="bath-residential-concrete-driveway-aerial"
+    trail={trail}
+    size="sm"
+  />
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Primary service areas</p>
+        <h2>Communities we work in every season.</h2>
+      </div>
+      <AreaList items={areas} />
+    </div>
+  </section>
+
+  <section class="sec sec--white">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Also serving</p>
+        <h2>Beyond the core area.</h2>
+        <p class="muted">We take on select projects farther out. Call {business.phone.display} to check availability for your location.</p>
+      </div>
+      <ul role="list" class="also">
+        {alsoServing.map((a) => (
+          <li><h3>{a.name}, OH</h3><p class="muted">{a.note}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CTA title="Not sure if you’re in our area?" text="Call or send a request with your ZIP code. If we’re not the right fit, we’ll tell you quickly." />
+</Base>
+
+<style>
+  .also { display: grid; gap: 0; }
+  @media (min-width: 800px) { .also { grid-template-columns: repeat(2, 1fr); column-gap: 3rem; } }
+  .also li { padding: 1.5rem 0; border-top: 1px solid var(--line-strong); display: grid; gap: 0.4rem; }
+  .also h3 { font-size: var(--step-2); }
+</style>

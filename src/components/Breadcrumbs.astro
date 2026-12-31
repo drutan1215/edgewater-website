@@ -1,0 +1,26 @@
+---
+import { href } from '../lib/url';
+interface Props { trail: { name: string; path: string }[] }
+const { trail } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol role="list">
+    {trail.map((t, i) => (
+      <li>
+        {i < trail.length - 1 ? <a href={href(t.path)}>{t.name}</a> : <span aria-current="page">{t.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol { display: flex; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; gap: 0.35rem 0; font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .crumbs li { display: flex; align-items: center; flex: none; }
+  .crumbs li:last-child { flex: 0 1 auto; min-width: 0; }
+  .crumbs li:last-child span { overflow: hidden; text-overflow: ellipsis; }
+  .crumbs li + li::before { content: '/'; margin-inline: 0.6rem; opacity: 0.5; }
+  .crumbs a { text-decoration: none; opacity: 0.8; }
+  .crumbs a:hover { opacity: 1; text-decoration: underline; }
+  .crumbs [aria-current] { opacity: 1; }
+</style>

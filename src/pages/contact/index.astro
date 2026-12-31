@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Icon from '../../components/Icon.astro';
+import FAQ from '../../components/FAQ.astro';
+import { business, links, reviewSummary } from '../../config/site';
+import { generalFaqs } from '../../config/faqs';
+import { breadcrumbs } from '../../lib/schema';
+import { href } from '../../lib/url';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Contact', path: '/contact' },
+];
+const a = business.address;
+---
+
+<Base
+  title="Request a Free Estimate | Contact Edgewater Company"
+  description="Request a free estimate for excavation, concrete, patios, driveways, grading or drainage in Akron and Northeast Ohio. Call 330-331-6910 or send your project details online."
+  path="/contact"
+  includeBusinessSchema
+  schema={[breadcrumbs(Astro.site, trail)]}
+  hideActionBar
+>
+  <section class="head on-dark">
+    <div class="wrap">
+      <Breadcrumbs trail={trail} />
+      <h1>Get a free estimate<span class="accent-dot">.</span></h1>
+      <p class="lede muted">Three short steps. We’ll review your project and get back to you — {business.responseTime.toLowerCase()}.</p>
+    </div>
+  </section>
+
+  <section class="sec sec--tight">
+    <div class="wrap layout">
+      <div class="form-col">
+        <QuoteForm />
+      </div>
+      <aside class="info">
+        <div class="card">
+          <p class="mono k">Call or text</p>
+          <a class="tel" href={business.phone.href}>{business.phone.display}</a>
+          <p class="muted">{business.hours.display}</p>
+        </div>
+        <ul role="list" class="list">
+          <li><Icon name="mail" /><a href={`mailto:${business.email}`}>{business.email}</a></li>
+          <li><Icon name="pin" /><a href={links.googleProfile} target="_blank" rel="noopener">{a.street}, {a.city}, {a.region} {a.postalCode}</a></li>
+          <li><Icon name="clock" /><span>{business.responseTime}</span></li>
+          <li><Icon name="star" /><a href={href('/reviews')}>{reviewSummary.rating.toFixed(1)} stars · {reviewSummary.count} Google reviews</a></li>
+        </ul>
+        <div class="card card--plain">
+          <p class="h4">Want a number first?</p>
+          <p class="muted">Try the <a href={href('/estimators/patio-designer')}>patio designer</a> or our <a href={href('/estimators')}>other estimators</a> — you can attach the result to this form.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec sec--white">
+    <div class="wrap wrap--narrow">
+      <h2 class="h3" style="margin-bottom:1.5rem">Before you send</h2>
+      <FAQ items={generalFaqs.slice(0, 5)} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { background: var(--ink); color: var(--paper); padding-block: 2rem clamp(40px, 5vw, 64px); }
+  .head h1 { font-size: var(--step-5); margin: 1.5rem 0 1rem; }
+  .layout { display: grid; gap: 3rem; }
+  @media (min-width: 1000px) { .layout { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 4rem; } .info { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; } }
+  .form-col { min-width: 0; }
+  .info { display: grid; gap: 1.5rem; align-content: start; }
+  .card { background: var(--ink); color: var(--paper); padding: 1.5rem; display: grid; gap: 0.25rem; }
+  .card .k { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-bright); }
+  .card .muted { color: var(--steel); }
+  .tel { font-family: var(--font-mono); font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); text-decoration: none; }
+  .tel:hover { color: var(--accent-bright); }
+  .card--plain { background: var(--white); color: var(--ink); border: 1px solid var(--line); gap: 0.5rem; }
+  .card--plain .muted { color: var(--muted); }
+  .card--plain a { color: var(--accent); font-weight: 600; }
+  .list { display: grid; gap: 0.8rem; }
+  .list li { display: flex; gap: 0.7rem; align-items: flex-start; }
+  .list :global(svg) { flex: none; margin-top: 0.25rem; color: var(--accent); }
+  .list a { word-break: break-word; }
+</style>

@@ -1,0 +1,168 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Img from '../../components/Img.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import AreaList from '../../components/AreaList.astro';
+import CTA from '../../components/CTA.astro';
+import { areas, getArea } from '../../config/areas';
+import { getService } from '../../config/services';
+import { projects, projectsForCity } from '../../config/projects';
+import { displayableReviews } from '../../config/reviews';
+import { business } from '../../config/site';
+import { breadcrumbs, localBusiness } from '../../lib/schema';
+import { href } from '../../lib/url';
+
+export function getStaticPaths() {
+  return areas.map((a) => ({ params: { slug: a.slug } }));
+}
+
+const a = getArea(Astro.params.slug!)!;
+const path = `/areas/${a.slug}`;
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Service Areas', path: '/areas' },
+  { name: `${a.name}, OH`, path },
+];
+const local = projectsForCity(a.name);
+const nearbyAreas = a.nearby.map((n) => getArea(n)!).filter(Boolean);
+const nearbyProjects = projects.filter((p) => p.city && a.nearby.map((n) => getArea(n)?.name).includes(p.city) && !local.includes(p));
+const shown = [...local, ...nearbyProjects].slice(0, 6);
+const focus = a.focusServices.map((s) => getService(s)!).filter(Boolean);
+const tagged = displayableReviews.filter((r) => r.city === a.name);
+const reviews = (tagged.length ? tagged : displayableReviews.filter((r) => r.services?.some((s) => a.focusServices.includes(s)))).slice(0, 3);
+const site = Astro.site;
+const lb = { ...localBusiness(site), areaServed: { '@type': 'City', name: `${a.name}, OH` } };
+---
+
+<Base
+  title={`Excavation & Concrete Contractor in ${a.name}, OH`}
+  description={a.metaDescription}
+  path={path}
+  schema={[breadcrumbs(site, trail), lb]}
+>
+  <PageHero title={a.headline} eyebrow={`${a.county} · Service area`} lede={a.intro[0]} photo={a.hero} trail={trail} />
+
+  <section class="sec">
+    <div class="wrap intro">
+      <div class="prose">
+        <h2 class="h3">Working in {a.name}</h2>
+        {a.intro.slice(1).map((p) => <p>{p}</p>)}
+        {a.neighborhoods.length > 0 && (
+          <>
+            <h3>Neighborhoods & areas we serve</h3>
+            <ul class="hoods" role="list">{a.neighborhoods.map((n) => <li>{n}</li>)}</ul>
+          </>
+        )}
+      </div>
+      <aside class="box">
+        <p class="mono k">Based in Akron · serving {a.name}</p>
+        <a class="tel" href={business.phone.href}>{business.phone.display}</a>
+        <a class="btn btn--accent btn--block" href={href('/contact')}>Request an estimate <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--ghost btn--block" href={href('/estimators')}>Try a cost estimator</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec sec--white">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">{a.name} properties</p>
+        <h2>What we see on {a.name} jobs.</h2>
+      </div>
+      <ul role="list" class="notes">
+        {a.propertyNotes.map((n, i) => (
+          <li data-reveal data-reveal-delay={String(i % 4)}>
+            <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{n.title}</h3>
+            <p class="muted">{n.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec sec--dark textured">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Services in {a.name}</p>
+        <h2>Most-requested here.</h2>
+      </div>
+      <ul role="list" class="svc">
+        {focus.map((s) => (
+          <li>
+            <a href={href(`/services/${s.slug}`)}>
+              <div class="svc__img"><Img id={s.card} sizes="(min-width: 900px) 33vw, 100vw" widths={[400, 700]} class="img-cover" decorative /></div>
+              <strong>{s.short} <Icon name="arrow" size={16} /></strong>
+              <span>{s.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {shown.length > 0 && (
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">{local.length ? `Projects in & near ${a.name}` : `Projects near ${a.name}`}</p>
+          <h2>Recent work in the area.</h2>
+        </div>
+        <div class="grid">{shown.map((p) => <ProjectCard project={p} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {reviews.length > 0 && (
+    <section class="sec sec--paper2">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">Customer reviews</p>
+          <h2>From Edgewater customers.</h2>
+        </div>
+        <div class="grid">{reviews.map((r) => <ReviewCard review={r} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec sec--tight">
+    <div class="wrap">
+      <h2 class="h3" style="margin-bottom:1.25rem">Nearby communities</h2>
+      <AreaList items={nearbyAreas} compact />
+    </div>
+  </section>
+
+  <CTA title={`Planning a project in ${a.name}?`} />
+</Base>
+
+<style>
+  .intro { display: grid; gap: 3rem; }
+  @media (min-width: 1000px) { .intro { grid-template-columns: 1.5fr 1fr; gap: 5rem; } }
+  .hoods { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 !important; list-style: none; }
+  .hoods li { margin: 0 !important; padding: 0.45rem 0.8rem; border: 1px solid var(--line-strong); font-weight: 600; font-size: 0.92rem; }
+  .box { align-self: start; background: var(--white); border-top: 3px solid var(--accent); padding: 1.5rem; display: grid; gap: 0.8rem; }
+  .box .k { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .tel { font-family: var(--font-mono); font-size: 1.8rem; text-decoration: none; }
+  .notes { display: grid; }
+  @media (min-width: 700px) { .notes { grid-template-columns: repeat(2, 1fr); column-gap: 3rem; } }
+  @media (min-width: 1100px) { .notes { grid-template-columns: repeat(4, 1fr); } }
+  .notes li { display: grid; gap: 0.6rem; align-content: start; padding: 1.75rem 0 2rem; border-top: 1px solid var(--line-strong); }
+  .notes .n { color: var(--accent); font-size: 0.78rem; }
+  .notes h3 { font-size: var(--step-1); font-variation-settings: 'wdth' 108; }
+  .svc { display: grid; gap: 2rem 1.5rem; }
+  @media (min-width: 640px) { .svc { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .svc { grid-template-columns: repeat(3, 1fr); } }
+  .svc a { display: grid; gap: 0.5rem; text-decoration: none; }
+  .svc__img { aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: 0.5rem; }
+  .svc__img :global(img) { transition: transform 0.8s var(--ease); }
+  .svc a:hover .svc__img :global(img) { transform: scale(1.04); }
+  .svc strong { font-family: var(--font-display); font-size: var(--step-2); font-variation-settings: 'wdth' 110; display: inline-flex; gap: 0.5rem; align-items: center; }
+  .svc span { color: var(--steel); font-size: 0.95rem; }
+  .svc a:hover strong { color: var(--accent-bright); }
+  .grid { display: grid; gap: 2rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+</style>

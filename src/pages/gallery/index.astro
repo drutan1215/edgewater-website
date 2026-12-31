@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import CTA from '../../components/CTA.astro';
+import { projects } from '../../config/projects';
+import { categoryLabels, type Category } from '../../config/services';
+import { breadcrumbs } from '../../lib/schema';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Projects', path: '/gallery' },
+];
+const filters = (Object.keys(categoryLabels) as Category[]).filter((c) => projects.some((p) => p.categories.includes(c)));
+const counts = Object.fromEntries(filters.map((c) => [c, projects.filter((p) => p.categories.includes(c)).length]));
+---
+
+<Base
+  title="Project Gallery | Excavation, Concrete & Patio Projects in NE Ohio"
+  description="Browse real Edgewater Company projects across Akron, Bath, Medina, Richfield, Brecksville, Wadsworth, Norton and Hinckley — patios, driveways, grading, drainage, retaining walls and excavation."
+  path="/gallery"
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <PageHero
+    title="Our Work"
+    eyebrow="Project portfolio"
+    lede="Every photo here is an Edgewater job — patios, driveways, retaining walls, grading and excavation across Northeast Ohio. Filter by the type of work you’re planning."
+    photo="bath-concrete-driveway-aerial"
+    trail={trail}
+    size="sm"
+    secondary={false}
+  />
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter projects by type" data-filters>
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">All <span class="mono">{projects.length}</span></button>
+        {filters.map((c) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={c}>{categoryLabels[c]} <span class="mono">{counts[c]}</span></button>
+        ))}
+      </div>
+      <p class="sr-only" aria-live="polite" data-status></p>
+
+      <div class="grid" data-grid>
+        {projects.map((p) => <ProjectCard project={p} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--dark textured">
+    <div class="wrap wrap--narrow stack" style="--stack:2rem">
+      <div class="sec-head" style="margin-bottom:0">
+        <p class="eyebrow">Before & after</p>
+        <h2>See a project come together.</h2>
+      </div>
+      <BeforeAfter pair="medina-boulder-wall" />
+    </div>
+  </section>
+
+  <CTA title="Have a project like these?" />
+</Base>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 1rem;
+    background: transparent; border: 1.5px solid var(--line-strong); border-radius: var(--radius);
+    font-weight: 700; font-size: 0.92rem;
+  }
+  .chip .mono { font-size: 0.72rem; color: var(--muted); }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chip[aria-pressed='true'] .mono { color: var(--steel); }
+  .grid { display: grid; gap: 2.5rem 2rem; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .grid :global(.pcard[hidden]) { display: none; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filters]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-grid] .pcard')];
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const apply = (f: string, push = true) => {
+      if (!buttons.some((b) => b.dataset.filter === f)) f = 'all';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+      let n = 0;
+      cards.forEach((c) => {
+        const show = f === 'all' || (c.dataset.categories ?? '').split(' ').includes(f);
+        c.hidden = !show;
+        if (show) n++;
+      });
+      if (status) status.textContent = `Showing ${n} project${n === 1 ? '' : 's'}`;
+      if (push) {
+        const url = new URL(location.href);
+        if (f === 'all') url.searchParams.delete('filter');
+        else url.searchParams.set('filter', f);
+        history.replaceState(null, '', url);
+      }
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+    const initial = new URLSearchParams(location.search).get('filter');
+    if (initial) apply(initial, false);
+  }
+</script>

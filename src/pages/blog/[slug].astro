@@ -1,0 +1,127 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Redirect from '../../layouts/Redirect.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Img from '../../components/Img.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import { getService } from '../../config/services';
+import { business } from '../../config/site';
+import type { PhotoId } from '../../config/photos';
+import { legacyRedirects } from '../../config/legacy-redirects.mjs';
+import { articleSchema, breadcrumbs } from '../../lib/schema';
+import { absolute, href } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('resources');
+  const articleSlugs = new Set(entries.map((e) => e.id));
+  return [
+    ...entries.map((entry) => ({ params: { slug: entry.id }, props: { entry, to: undefined } })),
+    ...legacyRedirects.filter((r) => !articleSlugs.has(r.slug)).map((r) => ({ params: { slug: r.slug }, props: { entry: undefined, to: r.to } })),
+  ];
+}
+
+interface Props { entry?: CollectionEntry<'resources'>; to?: string }
+const { entry, to } = Astro.props;
+
+let Content: any = null;
+let headings: { depth: number; slug: string; text: string }[] = [];
+if (entry) ({ Content, headings } = await render(entry));
+const all = entry ? (await getCollection('resources')).filter((e) => e.id !== entry.id) : [];
+const more = entry ? all.filter((e) => e.data.services.some((s) => entry.data.services.includes(s))).concat(all).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3) : [];
+const path = entry ? `/blog/${entry.id}` : '';
+const trail = entry ? [{ name: 'Home', path: '/' }, { name: 'Resource Center', path: '/blog' }, { name: entry.data.title, path }] : [];
+const svcs = entry ? entry.data.services.map((s) => getService(s)!).filter(Boolean) : [];
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+
+{to ? (
+  <Redirect to={to} />
+) : entry && (
+  <Base
+    title={entry.data.title}
+    description={entry.data.description}
+    path={path}
+    ogType="article"
+    schema={[breadcrumbs(Astro.site, trail), articleSchema(Astro.site, { title: entry.data.title, description: entry.data.description, path, date: entry.data.date, updated: entry.data.updated })]}
+  >
+    <article>
+      <header class="ahead on-dark">
+        <div class="wrap wrap--narrow">
+          <Breadcrumbs trail={trail} />
+          <p class="eyebrow" style="margin-top:2rem">{entry.data.category}</p>
+          <h1>{entry.data.title}</h1>
+          <p class="lede muted">{entry.data.description}</p>
+          <p class="mono meta">{business.name} · {fmt(entry.data.updated ?? entry.data.date)}</p>
+        </div>
+      </header>
+      <div class="ahero"><Img id={entry.data.hero as PhotoId} priority sizes="(min-width: 1100px) 1100px, 100vw" widths={[640, 960, 1280, 1600]} class="img-cover" /></div>
+
+      <div class="sec sec--tight">
+        <div class="wrap body">
+          <div class="prose"><Content /></div>
+          <aside class="side">
+            {headings.filter((h) => h.depth === 2).length > 2 && (
+              <nav class="toc" aria-label="In this article">
+                <p class="mono k">In this article</p>
+                <ol role="list">{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+              </nav>
+            )}
+            <div class="box">
+              {entry.data.estimator && <a class="btn btn--accent btn--block" href={href(entry.data.estimator.href)}>{entry.data.estimator.label} <Icon name="arrow" class="arrow" /></a>}
+              <a class="btn btn--ghost btn--block" href={href('/contact')}>Request a free estimate</a>
+              <a class="tel mono" href={business.phone.href}>{business.phone.display}</a>
+            </div>
+            {svcs.length > 0 && (
+              <div>
+                <p class="mono k">Related services</p>
+                <ul role="list" class="svcs">{svcs.map((s) => <li><a href={href(`/services/${s.slug}`)}>{s.name} <Icon name="arrow" size={14} /></a></li>)}</ul>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </article>
+
+    {more.length > 0 && (
+      <section class="sec sec--white">
+        <div class="wrap">
+          <h2 class="h3" style="margin-bottom:1.5rem">Keep reading</h2>
+          <ul role="list" class="more">
+            {more.map((m) => (
+              <li><a href={href(`/blog/${m.id}`)}><span class="mono">{m.data.category}</span><strong>{m.data.title}</strong><span class="muted">{m.data.description}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+    <CTA />
+  </Base>
+)}
+
+<style>
+  .ahead { background: var(--ink); color: var(--paper); padding-block: 2rem clamp(48px, 6vw, 80px); }
+  .ahead h1 { font-size: var(--step-4); margin: 1rem 0 1.25rem; }
+  .meta { margin-top: 1.5rem; font-size: 0.78rem; color: var(--steel-2); }
+  .ahero { max-width: 1100px; margin: -1px auto 0; aspect-ratio: 16 / 8; overflow: hidden; background: var(--ink); }
+  .body { display: grid; gap: 3rem; }
+  @media (min-width: 1000px) { .body { grid-template-columns: minmax(0, 1fr) 300px; gap: 5rem; } .side { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; } }
+  .body .prose { font-size: 1.07rem; }
+  .side { display: grid; gap: 1.75rem; align-content: start; }
+  .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.6rem; }
+  .toc ol { display: grid; gap: 0.45rem; border-left: 2px solid var(--line-strong); padding-left: 1rem; font-size: 0.92rem; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+  .box { display: grid; gap: 0.6rem; padding: 1.25rem; background: var(--white); border-top: 3px solid var(--accent); }
+  .tel { text-align: center; text-decoration: none; padding-top: 0.25rem; }
+  .svcs { display: grid; gap: 0.4rem; }
+  .svcs a { font-weight: 600; display: inline-flex; gap: 0.35rem; align-items: center; }
+  .more { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .more { grid-template-columns: repeat(3, 1fr); } }
+  .more a { display: grid; gap: 0.5rem; height: 100%; padding: 1.5rem; border: 1px solid var(--line); border-top: 3px solid var(--ink); text-decoration: none; }
+  .more a:hover { border-top-color: var(--accent); }
+  .more .mono { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; }
+  .more strong { font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'wdth' 106; line-height: 1.2; }
+  .more .muted { font-size: 0.9rem; }
+</style>

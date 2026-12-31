@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceGrid from '../../components/ServiceGrid.astro';
+import Process from '../../components/Process.astro';
+import CTA from '../../components/CTA.astro';
+import { services } from '../../config/services';
+import { breadcrumbs } from '../../lib/schema';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services' },
+];
+const steps = [
+  { title: 'Free estimate', text: 'We visit, look at the ground and access, and give you a clear written scope and price.' },
+  { title: 'Schedule & locates', text: 'You get a realistic start window. Utility locates are confirmed before any digging.' },
+  { title: 'Build', text: 'One crew handles the excavation, base and finish work, with an owner on site.' },
+  { title: 'Clean exit', text: 'Disturbed areas are graded, debris is hauled and the site is left tidy.' },
+];
+---
+
+<Base
+  title="Excavation, Concrete & Grading Services in Akron, OH"
+  description="Excavation, concrete flatwork, stamped patios, driveways, grading, drainage, site preparation, land clearing and retaining walls from Edgewater Company in Akron and Northeast Ohio."
+  path="/services"
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <PageHero
+    title="Services"
+    eyebrow="What we do"
+    lede="From the first dig to the final pour — excavation, grading, drainage and concrete handled by one crew, so nothing falls between trades."
+    photo="svc-grading-dozer"
+    trail={trail}
+    size="sm"
+  />
+  <section class="sec">
+    <div class="wrap">
+      <ServiceGrid items={services} headingLevel="h2" />
+    </div>
+  </section>
+  <section class="sec sec--dark textured">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Every project</p>
+        <h2>How we work.</h2>
+      </div>
+      <Process steps={steps} />
+    </div>
+  </section>
+  <CTA />
+</Base>

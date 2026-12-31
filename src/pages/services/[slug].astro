@@ -1,0 +1,249 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Img from '../../components/Img.astro';
+import Icon from '../../components/Icon.astro';
+import Process from '../../components/Process.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTA from '../../components/CTA.astro';
+import { services, getService } from '../../config/services';
+import { projectsForService } from '../../config/projects';
+import { reviewsForService, displayableReviews } from '../../config/reviews';
+import { areas } from '../../config/areas';
+import { business } from '../../config/site';
+import { breadcrumbs, serviceSchema, faqSchema } from '../../lib/schema';
+import { href } from '../../lib/url';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug } }));
+}
+
+const { slug } = Astro.params;
+const s = getService(slug!)!;
+const path = `/services/${s.slug}`;
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services' },
+  { name: s.short, path },
+];
+const work = projectsForService(s.slug);
+const relatedReviews = reviewsForService(s.slug, 3);
+const reviewsToShow = relatedReviews.length ? relatedReviews : displayableReviews.filter((r) => r.featured).slice(0, 2);
+const relatedServices = s.related.map((r) => getService(r)!).filter(Boolean);
+const servedAreas = areas.filter((a) => a.focusServices.includes(s.slug));
+const areaList = servedAreas.length ? servedAreas : areas;
+const site = Astro.site;
+---
+
+<Base
+  title={s.metaTitle}
+  description={s.metaDescription}
+  path={path}
+  ogImage="/og-default.jpg"
+  schema={[
+    breadcrumbs(site, trail),
+    serviceSchema(site, { name: s.name, description: s.metaDescription, path, areaNames: areaList.map((a) => a.name) }),
+    faqSchema(s.faqs),
+  ]}
+>
+  <PageHero
+    title={s.name}
+    eyebrow={`Service · Akron & Northeast Ohio`}
+    lede={s.lede}
+    photo={s.hero}
+    trail={trail}
+    secondary={s.estimator ? { label: s.estimator.label, href: s.estimator.href } : undefined}
+  />
+
+  <!-- Overview -->
+  <section class="sec">
+    <div class="wrap overview">
+      <div class="prose" data-reveal>
+        <p class="eyebrow">Overview</p>
+        <h2 class="h3 ov-title">{s.summary}</h2>
+        {s.body.map((p) => <p>{p}</p>)}
+      </div>
+      <aside class="types" data-reveal data-reveal-delay="1" aria-labelledby="types-h">
+        <h2 id="types-h" class="mono types__h">Projects we take on</h2>
+        <ul role="list">
+          {s.projectTypes.map((t) => <li><Icon name="check" size={18} /> <span>{t}</span></li>)}
+        </ul>
+        <a class="btn btn--accent btn--block" href={href(`/contact?service=${s.slug}`)}>Request an estimate <Icon name="arrow" class="arrow" /></a>
+        <a class="phone mono" href={business.phone.href}>or call {business.phone.display}</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="sec sec--white">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">What you get</p>
+        <h2>Why it’s done this way.</h2>
+      </div>
+      <ul role="list" class="benefits">
+        {s.benefits.map((b, i) => (
+          <li data-reveal data-reveal-delay={String(i % 4)}>
+            <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{b.title}</h3>
+            <p class="muted">{b.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="sec sec--dark textured">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Our process</p>
+        <h2>From first visit to final cleanup.</h2>
+      </div>
+      <Process steps={s.process} />
+    </div>
+  </section>
+
+  {s.beforeAfter && (
+    <section class="sec">
+      <div class="wrap wrap--narrow stack" style="--stack:2rem">
+        <div class="sec-head" style="margin-bottom:0">
+          <p class="eyebrow">Before & after</p>
+          <h2>See the change.</h2>
+        </div>
+        <BeforeAfter pair={s.beforeAfter} />
+      </div>
+    </section>
+  )}
+
+  {work.length > 0 && (
+    <section class:list={['sec', s.beforeAfter ? 'sec--paper2' : '']}>
+      <div class="wrap">
+        <div class="sec-head sec-head--split">
+          <div class="stack">
+            <p class="eyebrow">Project photos</p>
+            <h2>{s.short} work by Edgewater.</h2>
+          </div>
+          <p><a class="link-arrow" href={href(`/gallery?filter=${s.category}`)}>All {s.short.toLowerCase()} projects <Icon name="arrow" size={16} class="arrow" /></a></p>
+        </div>
+        <div class="work">
+          {work.slice(0, 6).map((p) => <ProjectCard project={p} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {s.estimator && (
+    <section class="sec sec--tight sec--char grid-texture" id="designer">
+      <div class="wrap est-band">
+        <div>
+          <p class="eyebrow">Estimate it yourself</p>
+          <h2 class="h3">Get a preliminary price in a couple of minutes — no contact info needed.</h2>
+        </div>
+        <a class="btn btn--accent" href={href(s.estimator.href)}>{s.estimator.label} <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </section>
+  )}
+
+  <!-- Reviews -->
+  <section class="sec sec--white">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">From customers</p>
+        <h2>What people say.</h2>
+      </div>
+      <div class="reviews">
+        {reviewsToShow.map((r) => <ReviewCard review={r} />)}
+      </div>
+      <p class="more"><a class="link-arrow" href={href('/reviews')}>All reviews <Icon name="arrow" size={16} class="arrow" /></a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec">
+    <div class="wrap faq-grid">
+      <div class="stack" style="--stack:1rem">
+        <p class="eyebrow">FAQ</p>
+        <h2>{s.short} questions.</h2>
+      </div>
+      <FAQ items={s.faqs} />
+    </div>
+  </section>
+
+  <!-- Related + Areas -->
+  <section class="sec sec--paper2">
+    <div class="wrap links-grid">
+      <div>
+        <h2 class="h3">Related services</h2>
+        <ul role="list" class="rel">
+          {relatedServices.map((r) => (
+            <li>
+              <a href={href(`/services/${r.slug}`)}>
+                <div class="rel__img"><Img id={r.card} sizes="160px" widths={[240, 400]} class="img-cover" decorative /></div>
+                <span><strong>{r.short}</strong><span class="muted">{r.summary}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 class="h3">{s.short} near you</h2>
+        <p class="muted">We regularly take on this work in:</p>
+        <ul role="list" class="area-chips">
+          {areaList.map((a) => <li><a href={href(`/areas/${a.slug}`)}>{a.name}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CTA title={`Ready to talk ${s.short.toLowerCase()}?`} primaryHref={`/contact?service=${s.slug}`} />
+</Base>
+
+<style>
+  .overview { display: grid; gap: 3rem; }
+  .ov-title { font-size: var(--step-3); line-height: 1.1; }
+  .types { align-self: start; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 1.75rem; display: grid; gap: 1.1rem; }
+  .types__h { font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 500; font-variation-settings: normal; }
+  .types ul { display: grid; gap: 0.7rem; }
+  .types li { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 600; }
+  .types li :global(svg) { color: var(--accent); flex: none; margin-top: 0.15rem; }
+  .phone { text-align: center; font-size: 0.88rem; }
+  @media (min-width: 1000px) {
+    .overview { grid-template-columns: 1.5fr 1fr; gap: 5rem; }
+    .types { position: sticky; top: calc(var(--header-h) + 24px); }
+  }
+  .benefits { display: grid; gap: 0; }
+  @media (min-width: 700px) { .benefits { grid-template-columns: repeat(2, 1fr); column-gap: 3rem; } }
+  @media (min-width: 1100px) { .benefits { grid-template-columns: repeat(4, 1fr); } }
+  .benefits li { display: grid; gap: 0.7rem; align-content: start; padding: 1.75rem 0 2rem; border-top: 1px solid var(--line-strong); }
+  .benefits .n { color: var(--accent); font-size: 0.78rem; }
+  .benefits h3 { font-size: var(--step-1); font-variation-settings: 'wdth' 108; }
+  .work { display: grid; gap: 2rem; }
+  @media (min-width: 640px) { .work { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .work { grid-template-columns: repeat(3, 1fr); } }
+  .est-band { display: grid; gap: 1.5rem; align-items: center; }
+  .est-band h2 { max-width: 30ch; margin-top: 0.75rem; }
+  @media (min-width: 900px) { .est-band { grid-template-columns: 1fr auto; gap: 3rem; } }
+  .reviews { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .reviews { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
+  .more { margin-top: 2rem; }
+  .faq-grid { display: grid; gap: 2rem; }
+  @media (min-width: 1000px) { .faq-grid { grid-template-columns: 0.8fr 1.4fr; gap: 5rem; align-items: start; } }
+  .links-grid { display: grid; gap: 3.5rem; }
+  @media (min-width: 1000px) { .links-grid { grid-template-columns: 1.3fr 1fr; gap: 5rem; } }
+  .links-grid h2 { margin-bottom: 1.25rem; }
+  .rel { display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+  .rel li { border-bottom: 1px solid var(--line-strong); }
+  .rel a { display: grid; grid-template-columns: 96px 1fr; gap: 1.25rem; align-items: center; padding: 1rem 0; text-decoration: none; }
+  .rel__img { aspect-ratio: 1; overflow: hidden; }
+  .rel a > span { display: grid; gap: 0.2rem; }
+  .rel strong { font-family: var(--font-display); font-size: var(--step-1); font-variation-settings: 'wdth' 110; }
+  .rel .muted { font-size: 0.9rem; }
+  .rel a:hover strong { color: var(--accent); }
+  .area-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .area-chips a { display: inline-block; padding: 0.55rem 0.9rem; border: 1.5px solid var(--line-strong); text-decoration: none; font-weight: 600; }
+  .area-chips a:hover { border-color: var(--accent); color: var(--accent); }
+</style>

@@ -1,0 +1,88 @@
+---
+import Estimator from '../../layouts/Estimator.astro';
+import EstimateSummary from '../../components/EstimateSummary.astro';
+import { siteWork as s } from '../../config/pricing';
+import { estimateSiteWork } from '../../lib/estimators';
+const initialEst = estimateSiteWork({ typeId: s.projectTypes[0].id, sizeId: 'medium', accessId: s.access[0].id, soilId: s.soil[0].id, haulId: s.haul[0].id, topsoil: false });
+---
+
+<Estimator
+  title="Grading & Excavation Estimator"
+  metaTitle="Grading, Excavation & Site Work Cost Estimator | Akron, OH"
+  description="Answer a few questions about your grading, drainage, excavation, clearing or retaining wall project to get a preliminary planning range from Edgewater Company."
+  path="/estimators/grading-excavation"
+  lede="Site work varies more than any other kind of project. Answer five quick questions for a planning range — then we’ll confirm it on site."
+  photo="norton-lot-clearing-grading"
+>
+  <form data-form novalidate>
+    <fieldset>
+      <legend><span class="mono">01</span> What kind of project?</legend>
+      <div class="opts opts--wide">
+        {s.projectTypes.map((t, i) => (
+          <label class="opt"><input type="radio" name="typeId" value={t.id} checked={i === 0} /><span class="opt__box"><span class="opt__title">{t.name}</span></span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">02</span> How big is the area?</legend>
+      <div class="opts">
+        {s.sizes.map((x) => (
+          <label class="opt"><input type="radio" name="sizeId" value={x.id} checked={x.id === 'medium'} /><span class="opt__box"><span class="opt__title">{x.name}</span><span class="opt__meta">{x.hint}</span></span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">03</span> Site access</legend>
+      <div class="opts opts--wide">
+        {s.access.map((x, i) => (
+          <label class="opt"><input type="radio" name="accessId" value={x.id} checked={i === 0} /><span class="opt__box"><span class="opt__title">{x.name}</span></span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">04</span> Ground conditions</legend>
+      <div class="opts">
+        {s.soil.map((x, i) => (
+          <label class="opt"><input type="radio" name="soilId" value={x.id} checked={i === 0} /><span class="opt__box"><span class="opt__title">{x.name}</span></span></label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="mono">05</span> Soil & finish</legend>
+      <div class="opts opts--wide">
+        {s.haul.map((x, i) => (
+          <label class="opt"><input type="radio" name="haulId" value={x.id} checked={i === 0} /><span class="opt__box"><span class="opt__title">{x.name}</span></span></label>
+        ))}
+      </div>
+      <label class="check"><input type="checkbox" name="topsoil" /><span class="t"><strong>Finish with topsoil</strong><small>Leaves the area ready for seed or sod</small></span></label>
+    </fieldset>
+  </form>
+  <EstimateSummary slot="summary" title="Site work" status={s.status} showPrices={s.showPrices} initial={initialEst} mode="range" />
+</Estimator>
+
+<script>
+  import { estimateSiteWork } from '../../lib/estimators';
+  import { siteWork as s } from '../../config/pricing';
+  import { renderSummary, readForm, writeForm, save, load, clear, quoteUrl } from '../../scripts/estimator-ui';
+  const KEY = 'site-work';
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+  const quote = summary.querySelector<HTMLAnchorElement>('[data-quote]')!;
+  const defaults = readForm(form);
+  const saved = load<Record<string, string | boolean>>(KEY);
+  if (saved) writeForm(form, saved);
+  function update() {
+    const d = readForm(form);
+    const input = { typeId: String(d.typeId), sizeId: String(d.sizeId), accessId: String(d.accessId), soilId: String(d.soilId), haulId: String(d.haulId), topsoil: Boolean(d.topsoil) };
+    const est = estimateSiteWork(input);
+    const service = s.projectTypes.find((t) => t.id === input.typeId)?.service ?? 'grading';
+    renderSummary(summary, est, { showPrices: s.showPrices, mode: 'range', title: 'Site work' });
+    quote.href = quoteUrl({ tool: 'Grading & excavation questionnaire', service, estimate: est, showPrices: s.showPrices, mode: 'range', status: s.status });
+    save(KEY, d);
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  summary.querySelector('[data-reset]')?.addEventListener('click', () => { clear(KEY); writeForm(form, defaults); update(); });
+  update();
+</script>

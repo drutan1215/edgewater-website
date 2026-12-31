@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import Process from '../components/Process.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import CTA from '../components/CTA.astro';
+import { business, team } from '../config/site';
+import { getReview } from '../config/reviews';
+import { breadcrumbs } from '../lib/schema';
+import { href } from '../lib/url';
+
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about' },
+];
+const pillars = [
+  { t: business.credentials.bonded ? 'Licensed, bonded & insured' : 'Licensed & insured', d: 'Coverage and accountability on every project. Ask and we’ll provide proof of insurance with your estimate.' },
+  { t: 'Owner on every job', d: 'An Edgewater owner walks every site. The person who scopes your project is accountable for how it turns out.' },
+  { t: 'Right equipment, right job', d: 'From compact machines on tight lots to full-size excavators, we match the machine to the property instead of forcing it.' },
+];
+const steps = [
+  { title: 'Consultation', text: 'We listen to what you want, walk the property and look at access, grade, soil and drainage.' },
+  { title: 'Written estimate', text: 'A clear scope and price, with what is and isn’t included spelled out.' },
+  { title: 'Build', text: 'Our crew handles excavation, base, concrete and grading, with updates along the way.' },
+  { title: 'Final cleanup', text: 'Debris hauled, disturbed areas graded and the site left tidy.' },
+];
+const quotes = ['Shane', 'Tim Maurer'].map((n) => getReview(n)!).filter(Boolean);
+---
+
+<Base
+  title="About Edgewater Company | Family-Owned Excavation Contractor, Akron OH"
+  description="Edgewater Company is a family-owned excavation, concrete and hardscaping contractor in Akron, Ohio, built on hard work, reliability and quality craftsmanship."
+  path="/about"
+  includeBusinessSchema
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <PageHero title="Family-owned. Built on hard work." eyebrow="About Edgewater" photo="akron-excavation-grade-prep-outbuilding" trail={trail} />
+
+  <section class="sec">
+    <div class="wrap story">
+      <div class="prose">
+        <p class="lede">Edgewater Company is a family-owned excavation and hardscaping contractor built on hard work, reliability and quality craftsmanship.</p>
+        <p>From the first consultation to the final cleanup, our team is committed to clear communication, attention to detail and delivering results that stand the test of time.</p>
+        <p>We’re based in Akron and serve homeowners and builders throughout Northeast Ohio — excavation for foundations and additions, grading and drainage, site preparation and land clearing, and the concrete patios, driveways and retaining walls that sit on top of that ground work.</p>
+        <p>Doing both the dirt work and the finish work is deliberate. Most problems with concrete and hardscaping start underneath: a thin base, poor compaction or water with nowhere to go. When the same crew is responsible for the ground and the surface, there’s no one else to blame — and no reason to cut corners.</p>
+      </div>
+      <figure class="story__img">
+        <Img id="richfield-backyard-retaining-wall-sitework" sizes="(min-width: 1000px) 40vw, 100vw" widths={[640, 960, 1280]} class="img-cover" />
+        <figcaption class="caption">Boulder wall sitework, Richfield, OH</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec--white">
+    <div class="wrap">
+      <ul role="list" class="pillars">
+        {pillars.map((p, i) => (
+          <li data-reveal data-reveal-delay={String(i)}>
+            <span class="mono n">{String(i + 1).padStart(2, '0')}</span>
+            <h2 class="h3">{p.t}</h2>
+            <p class="muted">{p.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {team.length > 0 && (
+    <section class="sec">
+      <div class="wrap">
+        <div class="sec-head"><p class="eyebrow">Our team</p><h2>The crew.</h2></div>
+        <ul role="list" class="team">{team.map((m) => <li><h3>{m.name}</h3><p class="mono">{m.role}</p><p class="muted">{m.bio}</p></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="sec sec--dark textured">
+    <div class="wrap">
+      <div class="sec-head"><p class="eyebrow">How we work</p><h2>From the first call to the final cleanup.</h2></div>
+      <Process steps={steps} />
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <div class="stack"><p class="eyebrow">In their words</p><h2>Why customers call us back.</h2></div>
+        <p><a class="link-arrow" href={href('/reviews')}>All reviews <Icon name="arrow" size={16} class="arrow" /></a></p>
+      </div>
+      <div class="quotes">{quotes.map((r) => <ReviewCard review={r} large />)}</div>
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .story { display: grid; gap: 3rem; align-items: start; }
+  @media (min-width: 1000px) { .story { grid-template-columns: 1.3fr 1fr; gap: 5rem; } }
+  .story__img { display: grid; gap: 0.5rem; }
+  .story__img :global(picture) { aspect-ratio: 4 / 5; overflow: hidden; height: auto; }
+  .pillars { display: grid; gap: 0; }
+  @media (min-width: 900px) { .pillars { grid-template-columns: repeat(3, 1fr); column-gap: 3rem; } }
+  .pillars li { padding: 2rem 0; border-top: 2px solid var(--ink); display: grid; gap: 0.75rem; align-content: start; }
+  .pillars .n { color: var(--accent); font-size: 0.8rem; }
+  .team { display: grid; gap: 2rem; }
+  @media (min-width: 800px) { .team { grid-template-columns: repeat(3, 1fr); } }
+  .quotes { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .quotes { grid-template-columns: 1fr 1fr; } }
+</style>

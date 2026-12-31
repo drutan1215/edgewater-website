@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
+import { business } from '../config/site';
+import { absolute, href, stripBase } from '../lib/url';
+import { localBusiness } from '../lib/schema';
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import monoFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path used for canonical, e.g. "/services/patios". Defaults to current path. */
+  path?: string;
+  ogImage?: string; // absolute URL or /public path
+  ogType?: 'website' | 'article';
+  schema?: object[];
+  /** Add LocalBusiness JSON-LD (home, about, contact, areas) */
+  includeBusinessSchema?: boolean;
+  noindex?: boolean;
+  /** Hide the final mobile action bar (e.g. on the contact form) */
+  hideActionBar?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage = '/og-default.jpg',
+  ogType = 'website',
+  schema = [],
+  includeBusinessSchema = false,
+  noindex = false,
+  hideActionBar = false,
+} = Astro.props;
+
+const site = Astro.site;
+const pagePath = path ?? stripBase(Astro.url.pathname);
+const canonical = absolute(pagePath, site);
+const ogUrl = /^https?:/.test(ogImage) ? ogImage : absolute(ogImage, site);
+const indexable = import.meta.env.INDEXABLE === true && !noindex;
+const fullTitle = title.includes(business.name) ? title : `${title} | ${business.name}`;
+const jsonld = [...(includeBusinessSchema ? [localBusiness(site)] : []), ...schema];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#0f1b2d" />
+    <link rel="icon" type="image/png" sizes="32x32" href={href('/favicon-32.png')} />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <slot name="head" />
+    {jsonld.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    {!hideActionBar && <MobileActionBar />}
+    <script>
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>

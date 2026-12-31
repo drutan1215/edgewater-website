@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import type { Area } from '../config/areas';
+import { href } from '../lib/url';
+interface Props { items: Area[]; compact?: boolean }
+const { items, compact = false } = Astro.props;
+---
+
+<ul role="list" class:list={['areas', { compact }]}>
+  {items.map((a, i) => (
+    <li>
+      <a href={href(`/areas/${a.slug}`)}>
+        <span class="mono idx">{String(i + 1).padStart(2, '0')}</span>
+        <span class="name">{a.name}</span>
+        <span class="county mono">{a.county}</span>
+        <Icon name="arrow" size={20} class="arr" />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .areas { display: grid; border-top: 1px solid var(--line-strong); }
+  @media (min-width: 800px) { .areas { grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 4vw, 64px); } }
+  :global(.sec--dark) .areas, :global(.sec--char) .areas, :global(.sec--dark) li, :global(.sec--char) li { border-color: var(--line-dark); }
+  li { border-bottom: 1px solid var(--line-strong); }
+  a { display: grid; grid-template-columns: 2.5rem 1fr auto auto; align-items: center; gap: 1rem; padding: 1.1rem 0; text-decoration: none; }
+  .idx { font-size: 0.74rem; color: var(--muted); }
+  :global(.sec--dark) .idx, :global(.sec--char) .idx { color: var(--steel-2); }
+  .name { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); font-variation-settings: 'wdth' 112; letter-spacing: -0.01em; }
+  .compact .name { font-size: var(--step-1); }
+  .county { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  :global(.sec--dark) .county { color: var(--steel-2); }
+  a :global(.arr) { transition: transform 0.25s var(--ease); }
+  a:hover .name { color: var(--accent); }
+  :global(.sec--dark) a:hover .name { color: var(--accent-bright); }
+  a:hover :global(.arr) { transform: translateX(4px); }
+  @media (max-width: 480px) { .county { display: none; } a { grid-template-columns: 2rem 1fr auto; } }
+</style>

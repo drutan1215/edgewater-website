@@ -1,0 +1,42 @@
+---
+/** Verified credibility indicators only — each item is driven by config flags. */
+import { business, reviewSummary, links } from '../config/site';
+const items: { k: string; v: string; href?: string }[] = [];
+if (business.credentials.familyOwned) items.push({ k: 'Family-owned', v: 'Locally operated in Akron, OH' });
+if (business.credentials.licensedInsured) items.push({ k: business.credentials.bonded ? 'Licensed, bonded & insured' : 'Licensed & insured', v: 'Coverage on every project' });
+if (reviewSummary.verified) items.push({ k: `${reviewSummary.rating.toFixed(1)} ★ on ${reviewSummary.source}`, v: `${reviewSummary.count} customer reviews`, href: links.googleProfile });
+if (business.ownerOnSite) items.push({ k: 'Owner on every job', v: 'Not just a foreman' });
+items.push({ k: business.credentials.commercial ? 'Residential & commercial' : 'Homeowners & builders', v: 'Residential projects and builder site work' });
+---
+
+<section class="trust on-dark" aria-label="Why homeowners trust Edgewater">
+  <div class="wrap">
+  <ul role="list">
+    {items.map((i) => (
+      <li>
+        {i.href ? (
+          <a href={i.href} target="_blank" rel="noopener"><strong>{i.k}</strong><span>{i.v}</span></a>
+        ) : (
+          <><strong>{i.k}</strong><span>{i.v}</span></>
+        )}
+      </li>
+    ))}
+  </ul>
+  </div>
+</section>
+
+<style>
+  .trust { background: var(--char); color: var(--paper); border-bottom: 1px solid var(--line-dark); }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li { padding: 1.25rem 1rem 1.25rem 0; border-top: 1px solid var(--line-dark); }
+  li:nth-child(-n + 2) { border-top: 0; }
+  li a, li { display: grid; gap: 0.2rem; text-decoration: none; }
+  strong { font-family: var(--font-display); font-variation-settings: 'wdth' 110; font-weight: 800; font-size: 1.02rem; }
+  span { font-size: 0.84rem; color: var(--steel-2); }
+  li a:hover strong { color: var(--accent-bright); }
+  @media (min-width: 1000px) {
+    ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    li { border-top: 0; padding: 1.6rem 1.25rem; border-left: 1px solid var(--line-dark); }
+    li:first-child { border-left: 0; padding-left: 0; }
+  }
+</style>

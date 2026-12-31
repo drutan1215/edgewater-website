@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { business } from '../config/site';
+import { href } from '../lib/url';
+---
+
+<div class="action-bar" role="region" aria-label="Quick actions">
+  <a href={business.phone.href} class="call"><Icon name="phone" size={18} /> Call Now</a>
+  <a href={href('/contact')} class="quote">Get a Quote <Icon name="arrow" size={18} /></a>
+</div>
+
+<style>
+  .action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--ink);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+  }
+  .action-bar a {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    height: 64px; text-decoration: none; font-weight: 700; font-size: 1.02rem;
+    font-variation-settings: 'wdth' 108;
+  }
+  .call { color: var(--paper); border-right: 1px solid var(--line-dark); }
+  .quote { background: var(--accent); color: #fff; }
+  @media (min-width: 768px) { .action-bar { display: none; } }
+</style>

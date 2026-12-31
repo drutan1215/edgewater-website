@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { business } from '../../config/site';
+import { href } from '../../lib/url';
+---
+
+<Base title="Request Received" description="Thanks — your estimate request was sent to Edgewater Company." path="/contact/thanks" noindex>
+  <section class="sec thanks on-dark">
+    <div class="wrap wrap--narrow stack" style="--stack:1.5rem">
+      <p class="eyebrow">Request received</p>
+      <h1>Thanks<span data-name></span>. We’ve got it<span class="accent-dot">.</span></h1>
+      <p class="lede">Your request was delivered to Edgewater Company. We review every request personally and will reach out using the contact method you chose — {business.responseTime.toLowerCase()}.</p>
+      <ol class="next" role="list">
+        <li><span class="mono">01</span><div><strong>We review your details</strong><p>Including any photos or estimator configuration you attached.</p></div></li>
+        <li><span class="mono">02</span><div><strong>We contact you</strong><p>To ask any questions and set up a time to see the property.</p></div></li>
+        <li><span class="mono">03</span><div><strong>Site visit & written estimate</strong><p>Free, clear and itemized.</p></div></li>
+      </ol>
+      <p>Need us sooner? Call <a href={business.phone.href}>{business.phone.display}</a>.</p>
+      <div class="cluster">
+        <a class="btn btn--accent" href={href('/gallery')}>Browse our projects <Icon name="arrow" class="arrow" /></a>
+        <a class="btn btn--ghost" href={href('/')}>Back to home</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thanks { background: var(--ink); color: var(--paper); min-height: 70vh; }
+  h1 { font-size: var(--step-4); }
+  .lede { color: var(--steel); }
+  .next { display: grid; gap: 0; border-top: 1px solid var(--line-dark); }
+  .next li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line-dark); }
+  .next .mono { color: var(--accent-bright); font-size: 0.8rem; padding-top: 0.2rem; }
+  .next p { color: var(--steel); font-size: 0.95rem; }
+  a:not(.btn) { color: var(--accent-bright); }
+</style>
+
+<script>
+  const n = new URLSearchParams(location.search).get('name');
+  const el = document.querySelector('[data-name]');
+  if (n && el) el.textContent = `, ${n.slice(0, 40)}`;
+</script>

@@ -1,0 +1,52 @@
+---
+/** Shell for estimator pages: compact hero, two-column tool layout, FAQ-free. */
+import Base from './Base.astro';
+import PageHero from '../components/PageHero.astro';
+import type { PhotoId } from '../config/photos';
+import { breadcrumbs } from '../lib/schema';
+
+interface Props {
+  title: string;
+  metaTitle: string;
+  description: string;
+  path: string;
+  lede: string;
+  photo: PhotoId;
+}
+const { title, metaTitle, description, path, lede, photo } = Astro.props;
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Cost Estimators', path: '/estimators' },
+  { name: title, path },
+];
+---
+
+<Base title={metaTitle} description={description} path={path} schema={[breadcrumbs(Astro.site, trail)]} hideActionBar>
+  <PageHero title={title} eyebrow="Cost estimator" lede={lede} photo={photo} trail={trail} size="sm" primary={false} secondary={false} />
+  <section class="sec sec--tight tool-sec">
+    <div class="wrap tool">
+      <div class="tool__main"><slot /></div>
+      <slot name="summary" />
+    </div>
+  </section>
+  <slot name="after" />
+</Base>
+
+<style>
+  .tool { display: grid; gap: 2.5rem; }
+  @media (min-width: 1000px) { .tool { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); gap: 3.5rem; } }
+  .tool__main { display: grid; gap: 2.25rem; align-content: start; min-width: 0; }
+  .tool__main :global(fieldset) { border: 0; padding: 0; margin: 0; display: grid; gap: 1rem; min-width: 0; }
+  .tool__main :global(legend) { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); font-variation-settings: 'wdth' 110; letter-spacing: -0.01em; padding: 0; margin-bottom: 0.25rem; display: flex; gap: 0.75rem; align-items: baseline; }
+  .tool__main :global(legend .mono) { font-size: 0.74rem; color: var(--accent); font-weight: 500; font-family: var(--font-mono); letter-spacing: 0.1em; }
+  .tool__main :global(.opts) { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .tool__main :global(.opts--wide) { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .tool__main :global(.row2) { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .tool__main :global(.check) { display: flex; gap: 0.75rem; align-items: flex-start; padding: 1rem; background: var(--white); border: 1.5px solid var(--line-strong); cursor: pointer; }
+  .tool__main :global(.check input) { width: 22px; height: 22px; accent-color: var(--accent); flex: none; margin-top: 0.1rem; }
+  .tool__main :global(.check:has(input:checked)) { border-color: var(--accent); background: #fff8f4; }
+  .tool__main :global(.check .t) { display: grid; gap: 0.15rem; }
+  .tool__main :global(.check .t small) { color: var(--muted); font-size: 0.86rem; }
+  .tool__main :global(.sub) { margin: -0.25rem 0 0 2.6rem; }
+  .tool__main :global([hidden]) { display: none !important; }
+</style>

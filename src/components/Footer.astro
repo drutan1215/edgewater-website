@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/edgewater-logo.png';
+import Icon from './Icon.astro';
+import { business, footerNav, links } from '../config/site';
+import { services } from '../config/services';
+import { areas } from '../config/areas';
+import { href } from '../lib/url';
+
+const year = new Date().getFullYear();
+const a = business.address;
+---
+
+<footer class="site-footer on-dark textured">
+  <div class="wrap">
+    <div class="top">
+      <div class="brandcol">
+        <Image src={logo} alt={business.name} width={220} height={49} class="logo" />
+        <p class="muted">{business.description}</p>
+        <div class="cluster">
+          <a class="btn btn--accent" href={href('/contact')}>Get a Free Estimate <Icon name="arrow" class="arrow" /></a>
+        </div>
+      </div>
+
+      <div class="contact">
+        <h2 class="colhead">Contact</h2>
+        <ul role="list" class="stack" style="--stack:0.7rem">
+          <li><a href={business.phone.href} class="big"><Icon name="phone" size={16} /> {business.phone.display}</a></li>
+          <li><a href={`mailto:${business.email}`}><Icon name="mail" size={16} /> {business.email}</a></li>
+          <li>
+            <a href={links.googleProfile} rel="noopener" target="_blank">
+              <Icon name="pin" size={16} />
+              <span>{a.street}<br />{a.city}, {a.region} {a.postalCode}</span>
+            </a>
+          </li>
+          <li><span class="row"><Icon name="clock" size={16} /> {business.hours.display}</span></li>
+        </ul>
+      </div>
+
+      <nav aria-label="Services">
+        <h2 class="colhead">Services</h2>
+        <ul role="list">
+          {services.map((s) => <li><a href={href(`/services/${s.slug}`)}>{s.short}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-label="Service areas">
+        <h2 class="colhead">Service Areas</h2>
+        <ul role="list">
+          {areas.map((ar) => <li><a href={href(`/areas/${ar.slug}`)}>{ar.name}</a></li>)}
+          <li><a href={href('/areas')}>All areas</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Company">
+        <h2 class="colhead">Company</h2>
+        <ul role="list">
+          <li><a href={href('/about')}>About</a></li>
+          <li><a href={href('/gallery')}>Projects</a></li>
+          <li><a href={href('/reviews')}>Reviews</a></li>
+          <li><a href={href('/estimators')}>Cost Estimators</a></li>
+          {footerNav.map((n) => <li><a href={href(n.href)}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="bottom">
+      <p class="mono">© {year} {business.legalName}. All rights reserved.</p>
+      <p class="mono coords" aria-hidden="true">41.08° N · 81.52° W — Akron, Ohio</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--char); color: var(--paper); padding-block: clamp(56px, 7vw, 96px) 28px; position: relative; isolation: isolate; overflow: hidden; }
+  .top { display: grid; gap: 2.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brandcol, .contact { grid-column: 1 / -1; }
+  .brandcol { display: grid; gap: 1.25rem; max-width: 440px; }
+  .logo { width: 220px; height: auto; }
+  .colhead {
+    font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--steel-2); margin-bottom: 1rem; font-variation-settings: normal;
+  }
+  nav ul { display: grid; gap: 0.5rem; }
+  nav a, .contact a { color: var(--steel); text-decoration: none; }
+  nav a:hover, .contact a:hover { color: var(--paper); text-decoration: underline; }
+  .contact a, .contact .row { display: inline-flex; gap: 0.6rem; align-items: flex-start; color: var(--steel); }
+  .contact :global(svg) { margin-top: 0.3em; flex: none; }
+  .contact .big { font-family: var(--font-mono); font-size: 1.15rem; color: var(--paper); }
+  .bottom {
+    margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-dark);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem;
+    color: var(--steel-2); font-size: 0.8rem;
+  }
+  .bottom p { font-size: 0.78rem; }
+  @media (min-width: 760px) {
+    .top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .brandcol { grid-column: 1 / -1; }
+    .contact { grid-column: auto; }
+  }
+  @media (min-width: 1100px) {
+    .top { grid-template-columns: 1.6fr 1.2fr 0.8fr 0.8fr 0.9fr; }
+    .brandcol { grid-column: auto; }
+  }
+</style>

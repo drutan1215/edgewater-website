@@ -1,0 +1,88 @@
+---
+import Estimator from '../../layouts/Estimator.astro';
+import EstimateSummary from '../../components/EstimateSummary.astro';
+import { concreteDriveway as c } from '../../config/pricing';
+import { estimateConcreteDriveway } from '../../lib/estimators';
+const initialEst = estimateConcreteDriveway({ length: 50, width: 12, thickness: 4, finishId: 'broom', removal: true, walkwaySqft: 0, parkingPadSqft: 0 });
+---
+
+<Estimator
+  title="Concrete Driveway Estimator"
+  metaTitle="Concrete Driveway Cost Estimator | Akron & Northeast Ohio"
+  description="Estimate a new or replacement concrete driveway in Northeast Ohio: dimensions, thickness, finish, tear-out of the old drive, walkways and parking pads."
+  path="/estimators/concrete-driveway"
+  lede="Enter your driveway size and options for a preliminary range. Not sure of the dimensions? Pace it off — one adult step is roughly 2½ feet."
+  photo="brecksville-concrete-driveway-replacement"
+>
+  <form data-form novalidate>
+    <fieldset>
+      <legend><span class="mono">01</span> Driveway size</legend>
+      <div class="row2">
+        <div class="field"><label for="len">Length (ft)</label><input class="input" id="len" name="length" type="number" inputmode="numeric" min="5" max="1000" value="50" /></div>
+        <div class="field"><label for="wid">Width (ft)</label><input class="input" id="wid" name="width" type="number" inputmode="numeric" min="5" max="60" value="12" /><span class="hint">Single car ≈ 10–12 ft · two-car ≈ 20–24 ft</span></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="mono">02</span> Thickness</legend>
+      <div class="opts">
+        {Object.keys(c.perSqftByThickness).map((t) => (
+          <label class="opt">
+            <input type="radio" name="thickness" value={t} checked={t === '4'} />
+            <span class="opt__box"><span class="opt__title">{t} inches</span><span class="opt__meta">{c.thicknessNotes[Number(t)]}</span></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="mono">03</span> Finish</legend>
+      <div class="opts opts--wide">
+        {c.finishes.map((f, i) => (
+          <label class="opt">
+            <input type="radio" name="finishId" value={f.id} checked={i === 0} />
+            <span class="opt__box"><span class="opt__title">{f.name}</span></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="mono">04</span> Existing driveway & extras</legend>
+      <label class="check"><input type="checkbox" name="removal" checked /><span class="t"><strong>Remove existing driveway</strong><small>Break out and haul away old concrete or asphalt</small></span></label>
+      <div class="row2">
+        <div class="field"><label for="walk">Add a walkway (sq ft)</label><input class="input" id="walk" name="walkwaySqft" type="number" inputmode="numeric" min="0" value="0" /><span class="hint">e.g. 30 ft × 4 ft = 120</span></div>
+        <div class="field"><label for="pad">Parking pad / extension (sq ft)</label><input class="input" id="pad" name="parkingPadSqft" type="number" inputmode="numeric" min="0" value="0" /><span class="hint">e.g. 10 ft × 20 ft = 200</span></div>
+      </div>
+    </fieldset>
+  </form>
+  <EstimateSummary slot="summary" title="Concrete driveway" status={c.status} showPrices={c.showPrices} initial={initialEst} mode="range" />
+</Estimator>
+
+<script>
+  import { estimateConcreteDriveway } from '../../lib/estimators';
+  import { concreteDriveway as c } from '../../config/pricing';
+  import { renderSummary, readForm, writeForm, save, load, clear, quoteUrl } from '../../scripts/estimator-ui';
+  const KEY = 'concrete-driveway';
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+  const quote = summary.querySelector<HTMLAnchorElement>('[data-quote]')!;
+  const defaults = readForm(form);
+  const saved = load<Record<string, string | boolean>>(KEY);
+  if (saved) writeForm(form, saved);
+  function update() {
+    const d = readForm(form);
+    const est = estimateConcreteDriveway({
+      length: Number(d.length), width: Number(d.width), thickness: Number(d.thickness) as 4 | 5 | 6,
+      finishId: String(d.finishId), removal: Boolean(d.removal), walkwaySqft: Number(d.walkwaySqft), parkingPadSqft: Number(d.parkingPadSqft),
+    });
+    renderSummary(summary, est, { showPrices: c.showPrices, mode: 'range', title: 'Concrete driveway' });
+    quote.href = quoteUrl({ tool: 'Concrete driveway estimator', service: 'driveways', estimate: est, showPrices: c.showPrices, mode: 'range', status: c.status });
+    save(KEY, d);
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  summary.querySelector('[data-reset]')?.addEventListener('click', () => { clear(KEY); writeForm(form, defaults); update(); });
+  update();
+</script>

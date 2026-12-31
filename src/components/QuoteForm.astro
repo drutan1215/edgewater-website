@@ -1,0 +1,381 @@
+---
+/**
+ * Multi-step estimate request. Delivery is configured in src/config/site.ts
+ * (leadForm). If no endpoint is configured the form says so plainly and offers
+ * phone / email — it never shows a fake success message.
+ */
+import Icon from './Icon.astro';
+import { services } from '../config/services';
+import { business, leadForm } from '../config/site';
+import { href } from '../lib/url';
+
+const timelines = ['As soon as possible', 'Within 1 month', 'Within 1–3 months', 'Within 3–6 months', 'Just exploring my options'];
+const budgets = ['Under $5,000', '$5,000 – $10,000', '$10,000 – $20,000', '$20,000 – $40,000', '$40,000+', 'Not sure yet'];
+const configured = Boolean(leadForm.endpoint);
+---
+
+<form
+  class="qf"
+  data-quote-form
+  method="POST"
+  action={configured ? leadForm.endpoint : undefined}
+  enctype="multipart/form-data"
+  novalidate
+  data-endpoint={leadForm.endpoint}
+  data-provider={leadForm.provider}
+  data-max-mb={leadForm.maxUploadMB}
+  data-max-files={leadForm.maxFiles}
+  data-thanks={href('/contact/thanks')}
+  data-email={business.email}
+  data-phone={business.phone.display}
+  data-tel={business.phone.href}
+  data-key={leadForm.accessKey}
+>
+  <ol class="steps" role="list" aria-label="Form progress">
+    <li data-step-ind="1" aria-current="step"><span class="mono">01</span> Project</li>
+    <li data-step-ind="2"><span class="mono">02</span> Details</li>
+    <li data-step-ind="3"><span class="mono">03</span> Contact</li>
+  </ol>
+
+  <div class="err-summary" role="alert" tabindex="-1" data-err-summary hidden></div>
+
+  <!-- STEP 1 -->
+  <fieldset class="step is-active" data-step="1">
+    <legend class="h3" tabindex="-1">What do you need?</legend>
+    <div class="opts" role="radiogroup" aria-required="true" aria-describedby="err-service">
+      {services.map((s) => (
+        <label class="opt">
+          <input type="radio" name="service" value={s.slug} required />
+          <span class="opt__box"><span class="opt__title">{s.short}</span></span>
+        </label>
+      ))}
+      <label class="opt">
+        <input type="radio" name="service" value="other" />
+        <span class="opt__box"><span class="opt__title">Something else</span></span>
+      </label>
+    </div>
+    <p class="field-error" id="err-service" data-err="service"></p>
+
+    <div class="attached" data-attached hidden>
+      <div class="attached__head">
+        <p class="mono">Your estimate is attached</p>
+        <label class="inc"><input type="checkbox" name="include_estimate" value="yes" checked /> Include with my request</label>
+      </div>
+      <dl data-attached-list></dl>
+      <p class="attached__total" data-attached-total></p>
+      <input type="hidden" name="estimate_summary" data-estimate-text />
+    </div>
+
+    <div class="nav"><span></span><button type="button" class="btn btn--accent" data-next>Continue <Icon name="arrow" class="arrow" /></button></div>
+  </fieldset>
+
+  <!-- STEP 2 -->
+  <fieldset class="step" data-step="2">
+    <legend class="h3" tabindex="-1">Tell us about the project</legend>
+    <div class="grid2">
+      <div class="field">
+        <label for="q-loc">Project address or ZIP code <span class="req">required</span></label>
+        <input class="input" id="q-loc" name="location" type="text" autocomplete="postal-code" required maxlength="160" aria-describedby="err-location" />
+        <p class="field-error" id="err-location" data-err="location"></p>
+      </div>
+      <div class="field">
+        <label for="q-dim">Approximate dimensions <span class="muted">optional</span></label>
+        <input class="input" id="q-dim" name="dimensions" type="text" maxlength="120" placeholder="e.g. 15 × 20 ft, about ¼ acre" />
+      </div>
+      <div class="field">
+        <label for="q-time">Desired timeline <span class="req">required</span></label>
+        <select class="select" id="q-time" name="timeline" required aria-describedby="err-timeline">
+          <option value="">Choose one…</option>
+          {timelines.map((t) => <option>{t}</option>)}
+        </select>
+        <p class="field-error" id="err-timeline" data-err="timeline"></p>
+      </div>
+      <div class="field">
+        <label for="q-bud">Budget range <span class="muted">optional</span></label>
+        <select class="select" id="q-bud" name="budget">
+          <option value="">Prefer not to say</option>
+          {budgets.map((b) => <option>{b}</option>)}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="q-desc">Project description <span class="req">required</span></label>
+      <textarea class="textarea" id="q-desc" name="description" required minlength="10" maxlength="3000" aria-describedby="q-desc-hint err-description"></textarea>
+      <span class="hint" id="q-desc-hint">What you want done, what’s there now, access, slopes or water problems — anything that helps.</span>
+      <p class="field-error" id="err-description" data-err="description"></p>
+    </div>
+    {leadForm.allowUploads && (
+      <div class="field">
+        <label for="q-photos">Photos of the area <span class="muted">optional · up to {leadForm.maxFiles} images, {leadForm.maxUploadMB} MB total</span></label>
+        <input class="input file" id="q-photos" name="attachment" type="file" accept="image/*" multiple aria-describedby="err-photos" />
+        <p class="field-error" id="err-photos" data-err="attachment"></p>
+      </div>
+    )}
+    <div class="nav">
+      <button type="button" class="btn btn--ghost" data-back><Icon name="back" /> Back</button>
+      <button type="button" class="btn btn--accent" data-next>Continue <Icon name="arrow" class="arrow" /></button>
+    </div>
+  </fieldset>
+
+  <!-- STEP 3 -->
+  <fieldset class="step" data-step="3">
+    <legend class="h3" tabindex="-1">How can we reach you?</legend>
+    <div class="grid2">
+      <div class="field">
+        <label for="q-name">Name <span class="req">required</span></label>
+        <input class="input" id="q-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="err-name" />
+        <p class="field-error" id="err-name" data-err="name"></p>
+      </div>
+      <div class="field">
+        <label for="q-phone">Phone <span class="req">required</span></label>
+        <input class="input" id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" aria-describedby="err-phone" />
+        <p class="field-error" id="err-phone" data-err="phone"></p>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label for="q-email">Email <span class="req">required</span></label>
+        <input class="input" id="q-email" name="email" type="email" autocomplete="email" required maxlength="160" aria-describedby="err-email" />
+        <p class="field-error" id="err-email" data-err="email"></p>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="pref-l">Preferred contact method</span>
+      <div class="opts opts--3" role="radiogroup" aria-labelledby="pref-l">
+        {['Phone call', 'Text message', 'Email'].map((m, i) => (
+          <label class="opt"><input type="radio" name="contact_method" value={m} checked={i === 0} /><span class="opt__box"><span class="opt__title">{m}</span></span></label>
+        ))}
+      </div>
+    </div>
+
+    <!-- spam honeypot: real visitors never see this -->
+    <div class="hp" aria-hidden="true">
+      <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+    </div>
+    <input type="hidden" name="_subject" value="New estimate request — website" data-subject />
+    <input type="hidden" name="source_page" data-source />
+
+    <p class="hint">We use your information only to respond to this request. See our <a href={href('/privacy')}>privacy policy</a>.</p>
+
+    <div class="result" data-result hidden tabindex="-1"></div>
+
+    <div class="nav">
+      <button type="button" class="btn btn--ghost" data-back><Icon name="back" /> Back</button>
+      <button type="submit" class="btn btn--accent" data-submit>Send my request <Icon name="arrow" class="arrow" /></button>
+    </div>
+  </fieldset>
+</form>
+
+<style>
+  .qf { display: grid; gap: 1.75rem; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line-strong); }
+  .steps li { padding: 0 0 0.85rem; font-weight: 700; font-size: 0.92rem; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .steps li .mono { display: block; font-size: 0.72rem; font-weight: 500; }
+  .steps li[aria-current='step'] { color: var(--ink); border-color: var(--accent); }
+  .steps li.done { color: var(--ink); border-color: var(--ink); }
+  :global(html:not(.js)) .steps { display: none; }
+  .step { border: 0; padding: 0; margin: 0; display: grid; gap: 1.25rem; min-width: 0; }
+  .step legend { padding: 0; margin-bottom: 0.25rem; font-size: var(--step-2); }
+  :global(.js) .step:not(.is-active) { display: none; }
+  :global(html:not(.js)) .nav button:not([type='submit']) { display: none; }
+  .opts { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .opts--3 { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 480px) { .opts--3 { grid-template-columns: 1fr; } }
+  .grid2 { display: grid; gap: 1.1rem; }
+  @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .req { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-left: 0.3rem; }
+  label .muted { font-weight: 400; font-size: 0.85rem; }
+  .file { padding: 0.6rem; }
+  .nav { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.5rem; flex-wrap: wrap; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .err-summary { border-left: 4px solid var(--error); background: #fdf0ef; padding: 1rem 1.1rem; font-weight: 600; }
+  .err-summary :global(ul) { margin-top: 0.4rem; padding-left: 1.1rem; font-weight: 400; }
+  .err-summary :global(a) { color: var(--error); }
+  .attached { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--white); padding: 1.1rem 1.25rem; display: grid; gap: 0.75rem; }
+  .attached__head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .attached__head .mono { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+  .inc { display: inline-flex; gap: 0.5rem; align-items: center; font-weight: 600; font-size: 0.9rem; }
+  .inc input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .attached dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; font-size: 0.9rem; }
+  .attached :global(dt) { color: var(--muted); }
+  .attached :global(dd) { margin: 0; font-weight: 600; }
+  .attached__total { font-family: var(--font-mono); }
+  .result { padding: 1.1rem 1.25rem; border-left: 4px solid var(--error); background: #fdf0ef; display: grid; gap: 0.6rem; }
+  .result.is-info { border-color: #b7791f; background: #fff8e6; }
+  .result :global(a) { font-weight: 700; }
+  [data-submit][aria-busy='true'] { opacity: 0.7; pointer-events: none; }
+</style>
+
+<script>
+  import { money } from '../lib/estimators';
+
+  const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+  if (form) init(form);
+
+  function init(form: HTMLFormElement) {
+    const steps = [...form.querySelectorAll<HTMLElement>('[data-step]')];
+    const inds = [...form.querySelectorAll<HTMLElement>('[data-step-ind]')];
+    const errSummary = form.querySelector<HTMLElement>('[data-err-summary]')!;
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const endpoint = form.dataset.endpoint ?? '';
+    const provider = form.dataset.provider ?? 'formspree';
+    const maxMB = Number(form.dataset.maxMb || 10);
+    const maxFiles = Number(form.dataset.maxFiles || 5);
+    let current = 1;
+
+    // Prefill from URL: ?service=patios&estimate={json}
+    const params = new URLSearchParams(location.search);
+    const svc = params.get('service');
+    if (svc) {
+      const r = form.querySelector<HTMLInputElement>(`input[name="service"][value="${CSS.escape(svc)}"]`);
+      if (r) r.checked = true;
+    }
+    const src = form.querySelector<HTMLInputElement>('[data-source]');
+    if (src) src.value = document.referrer || location.href;
+    attachEstimate(params.get('estimate'));
+
+    const show = (n: number, focus = true) => {
+      current = n;
+      steps.forEach((s) => s.classList.toggle('is-active', Number(s.dataset.step) === n));
+      inds.forEach((i) => {
+        const k = Number(i.dataset.stepInd);
+        if (k === n) i.setAttribute('aria-current', 'step');
+        else i.removeAttribute('aria-current');
+        i.classList.toggle('done', k < n);
+      });
+      if (focus) steps[n - 1].querySelector<HTMLElement>('legend')?.focus();
+    };
+    show(1, false);
+
+    form.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => validate(current) && show(current + 1)));
+    form.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { clearErrors(); show(current - 1); }));
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.getAttribute('aria-invalid') === 'true') fieldError(t.name, '');
+    });
+
+    function fieldError(name: string, msg: string) {
+      const p = form.querySelector<HTMLElement>(`[data-err="${name}"]`);
+      if (p) p.textContent = msg;
+      form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`).forEach((el) => {
+        if (msg) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+      });
+    }
+    function clearErrors() {
+      errSummary.hidden = true;
+      errSummary.innerHTML = '';
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((p) => fieldError(p.dataset.err!, ''));
+    }
+
+    function validate(step: number): boolean {
+      clearErrors();
+      const errs: { name: string; id: string; msg: string }[] = [];
+      const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value.trim() ?? '';
+      if (step === 1) {
+        if (!form.querySelector('input[name="service"]:checked')) errs.push({ name: 'service', id: form.querySelector('input[name="service"]')!.id || '', msg: 'Choose the type of project.' });
+      }
+      if (step === 2) {
+        if (val('location').length < 3) errs.push({ name: 'location', id: 'q-loc', msg: 'Enter the project address or ZIP code.' });
+        if (!val('timeline')) errs.push({ name: 'timeline', id: 'q-time', msg: 'Choose a timeline.' });
+        if (val('description').length < 10) errs.push({ name: 'description', id: 'q-desc', msg: 'Add a short description (at least 10 characters).' });
+        const files = (form.elements.namedItem('attachment') as HTMLInputElement | null)?.files;
+        if (files && files.length) {
+          const total = [...files].reduce((s, f) => s + f.size, 0) / 1024 / 1024;
+          if (files.length > maxFiles) errs.push({ name: 'attachment', id: 'q-photos', msg: `Attach up to ${maxFiles} photos.` });
+          else if (total > maxMB) errs.push({ name: 'attachment', id: 'q-photos', msg: `Photos total ${total.toFixed(1)} MB — please keep them under ${maxMB} MB.` });
+          else if ([...files].some((f) => !f.type.startsWith('image/'))) errs.push({ name: 'attachment', id: 'q-photos', msg: 'Only image files can be attached.' });
+        }
+      }
+      if (step === 3) {
+        if (val('name').length < 2) errs.push({ name: 'name', id: 'q-name', msg: 'Enter your name.' });
+        if (val('phone').replace(/\D/g, '').length < 10) errs.push({ name: 'phone', id: 'q-phone', msg: 'Enter a 10-digit phone number.' });
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) errs.push({ name: 'email', id: 'q-email', msg: 'Enter a valid email address.' });
+      }
+      if (!errs.length) return true;
+      errs.forEach((e) => fieldError(e.name, e.msg));
+      errSummary.innerHTML = `Please fix ${errs.length === 1 ? 'this' : 'these'} before continuing:<ul>${errs.map((e) => `<li>${e.msg}</li>`).join('')}</ul>`;
+      errSummary.hidden = false;
+      const first = form.querySelector<HTMLElement>(`[name="${errs[0].name}"]`);
+      first?.focus();
+      return false;
+    }
+
+    function attachEstimate(raw: string | null) {
+      if (!raw) return;
+      let data: any;
+      try { data = JSON.parse(raw); } catch { return; }
+      if (!data || typeof data !== 'object' || !data.summary) return;
+      const box = form.querySelector<HTMLElement>('[data-attached]')!;
+      const list = form.querySelector<HTMLElement>('[data-attached-list]')!;
+      const totalEl = form.querySelector<HTMLElement>('[data-attached-total]')!;
+      const textEl = form.querySelector<HTMLInputElement>('[data-estimate-text]')!;
+      const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+      const entries = Object.entries(data.summary as Record<string, string>).slice(0, 14);
+      list.innerHTML = entries.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+      const priceLine = data.total == null ? '' : data.mode === 'range' && data.low != null ? `${money(data.low)} – ${money(data.high)} (preliminary range)` : `Starting at ${money(data.total)}`;
+      totalEl.textContent = priceLine;
+      const items = Array.isArray(data.items) ? data.items.slice(0, 20).map((i: any[]) => `- ${i[0]}${i[1] ? ` (${i[1]})` : ''}${i[2] != null ? `: ${money(Number(i[2]))}` : ''}`) : [];
+      textEl.value = [
+        `Source: ${data.tool ?? 'Estimator'}${data.status === 'placeholder' ? ' [SAMPLE PRICING — not approved]' : ''}`,
+        ...entries.map(([k, v]) => `${k}: ${v}`),
+        '', 'Line items:', ...items, '', priceLine ? `Estimate: ${priceLine}` : '',
+      ].join('\n').slice(0, 4000);
+      box.hidden = false;
+      const inc = form.querySelector<HTMLInputElement>('input[name="include_estimate"]')!;
+      inc.addEventListener('change', () => (textEl.disabled = !inc.checked));
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      for (const n of [1, 2, 3]) if (!validate(n)) { show(n); validate(n); return; }
+      const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+      const svcInput = form.querySelector<HTMLInputElement>('input[name="service"]:checked');
+      const subj = form.querySelector<HTMLInputElement>('[data-subject]');
+      const nm = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+      if (subj) subj.value = `Estimate request — ${svcInput?.closest('label')?.textContent?.trim() ?? 'Project'} — ${nm}`;
+
+      if (!endpoint) {
+        notConnected();
+        return;
+      }
+      const fd = new FormData(form);
+      if (provider === 'web3forms') {
+        fd.append('access_key', form.dataset.key ?? '');
+        fd.set('subject', subj?.value ?? 'Estimate request');
+        fd.set('botcheck', String(fd.get('_gotcha') ?? ''));
+      }
+      if (!(fd.get('attachment') as File | null)?.size) fd.delete('attachment');
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        let ok = res.ok;
+        try { const j = await res.clone().json(); if (j && j.success === false) ok = false; } catch { /* not json */ }
+        if (!ok) throw new Error(`HTTP ${res.status}`);
+        const first = nm.split(/\s+/)[0];
+        location.href = `${form.dataset.thanks}?name=${encodeURIComponent(first)}`;
+      } catch (err) {
+        btn.removeAttribute('aria-busy');
+        btn.textContent = 'Send my request';
+        result.className = 'result';
+        result.innerHTML = `<strong>Your request didn’t go through.</strong><span>Nothing was sent. Please try again, or call <a href="${form.dataset.tel}">${form.dataset.phone}</a> / email <a href="mailto:${form.dataset.email}">${form.dataset.email}</a>.</span>`;
+        result.hidden = false;
+        result.focus();
+      }
+    });
+
+    function notConnected() {
+      const fd = new FormData(form);
+      const lines: string[] = [];
+      for (const [k, v] of fd.entries()) {
+        if (typeof v !== 'string' || !v || k.startsWith('_') || k === 'source_page' || k === 'include_estimate') continue;
+        lines.push(k === 'estimate_summary' ? `\n${v}` : `${k.replace(/_/g, ' ')}: ${v}`);
+      }
+      const subject = (form.querySelector<HTMLInputElement>('[data-subject]')?.value) ?? 'Estimate request';
+      const mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n').slice(0, 1800))}`;
+      result.className = 'result is-info';
+      result.innerHTML = `<strong>Online submission isn’t connected yet.</strong><span>Your request has <em>not</em> been sent. You can <a href="${mailto}">send it by email</a> (your answers are filled in for you) or call <a href="${form.dataset.tel}">${form.dataset.phone}</a>.</span>`;
+      result.hidden = false;
+      result.focus();
+    }
+  }
+</script>

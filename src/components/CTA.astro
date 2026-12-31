@@ -1,0 +1,58 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import type { PhotoId } from '../config/photos';
+import { business } from '../config/site';
+import { href } from '../lib/url';
+
+interface Props {
+  title?: string;
+  text?: string;
+  photo?: PhotoId;
+  primaryHref?: string;
+  primaryLabel?: string;
+}
+const {
+  title = 'Let’s walk your site.',
+  text = 'Tell us what you’re planning. We’ll come out, look at the ground, and give you a clear written estimate — free.',
+  photo = 'norton-lot-clearing-grading',
+  primaryHref = '/contact',
+  primaryLabel = 'Get a Free Estimate',
+} = Astro.props;
+---
+
+<section class="cta on-dark">
+  <div class="media" aria-hidden="true"><Img id={photo} sizes="100vw" widths={[768, 1280, 1920]} class="img-cover" decorative /></div>
+  <div class="wrap inner">
+    <div class="copy" data-reveal>
+      <p class="eyebrow">Free estimates · {business.responseTime.toLowerCase()}</p>
+      <h2>{title}</h2>
+      <p class="lede">{text}</p>
+    </div>
+    <div class="side" data-reveal data-reveal-delay="1">
+      <a class="btn btn--accent btn--block" href={href(primaryHref)}>{primaryLabel} <Icon name="arrow" class="arrow" /></a>
+      <a class="phone" href={business.phone.href}>
+        <span class="mono">Or call</span>
+        <strong>{business.phone.display}</strong>
+      </a>
+      <p class="mono hours">{business.hours.display}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; isolation: isolate; color: var(--paper); background: var(--ink); overflow: hidden; }
+  .media { position: absolute; inset: 0; z-index: -2; opacity: 0.32; }
+  .cta::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, var(--ink) 25%, rgba(15, 27, 45, 0.6)); }
+  .inner { display: grid; gap: 2.5rem; padding-block: clamp(72px, 10vw, 140px); align-items: end; }
+  .copy { display: grid; gap: 1.2rem; max-width: 760px; }
+  h2 { font-size: var(--step-5); }
+  .lede { color: var(--steel); }
+  .side { display: grid; gap: 1.1rem; max-width: 360px; width: 100%; }
+  .phone { display: grid; text-decoration: none; padding: 1rem 0; border-block: 1px solid var(--line-dark); }
+  .phone .mono { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--steel-2); }
+  .phone strong { font-family: var(--font-mono); font-size: 1.9rem; font-weight: 500; letter-spacing: -0.01em; }
+  .phone:hover strong { color: var(--accent-bright); }
+  .hours { font-size: 0.8rem; color: var(--steel-2); }
+  @media (min-width: 960px) { .inner { grid-template-columns: 1fr auto; gap: 4rem; } .side { width: 340px; } }
+</style>

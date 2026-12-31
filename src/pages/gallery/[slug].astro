@@ -1,0 +1,167 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Img from '../../components/Img.astro';
+import Icon from '../../components/Icon.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CTA from '../../components/CTA.astro';
+import { projects, getProject } from '../../config/projects';
+import { getService, categoryLabels } from '../../config/services';
+import { getReview } from '../../config/reviews';
+import { areas } from '../../config/areas';
+import { breadcrumbs } from '../../lib/schema';
+import { href } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const p = getProject(Astro.params.slug!)!;
+const path = `/gallery/${p.slug}`;
+const trail = [
+  { name: 'Home', path: '/' },
+  { name: 'Projects', path: '/gallery' },
+  { name: p.title, path },
+];
+const svcs = p.services.map((s) => getService(s)!).filter(Boolean);
+const review = p.review ? getReview(p.review) : undefined;
+const area = areas.find((a) => a.name === p.city);
+const location = p.city ? `${p.city}, OH` : 'Northeast Ohio';
+const stageLabel = { before: 'Before', during: 'During construction', after: 'Completed' } as const;
+const related = projects
+  .filter((x) => x.slug !== p.slug && x.categories.some((c) => p.categories.includes(c)))
+  .slice(0, 3);
+const caseFields = [
+  { k: 'Customer objectives', v: p.objectives },
+  { k: 'Initial site conditions', v: p.conditions },
+  { k: 'Work performed', v: p.workPerformed },
+  { k: 'Final outcome', v: p.outcome },
+].filter((f) => f.v);
+const [lead, ...rest] = p.photos;
+---
+
+<Base
+  title={`${p.title}${p.city ? ` in ${p.city}, OH` : ''} | Project`}
+  description={`${p.summary} ${svcs.map((s) => s.short).join(', ')} project by Edgewater Company in ${location}.`}
+  path={path}
+  schema={[breadcrumbs(Astro.site, trail)]}
+>
+  <section class="head on-dark">
+    <div class="wrap">
+      <Breadcrumbs trail={trail} />
+      <div class="head__grid">
+        <div class="stack" style="--stack:1rem">
+          <p class="eyebrow">{location} · {categoryLabels[p.categories[0]]}</p>
+          <h1>{p.title}</h1>
+          <p class="lede muted">{p.summary}</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Location</dt><dd>{area ? <a href={href(`/areas/${area.slug}`)}>{location}</a> : location}</dd></div>
+          <div><dt>Services</dt><dd>{svcs.map((s, i) => <>{i > 0 && ', '}<a href={href(`/services/${s.slug}`)}>{s.short}</a></>)}</dd></div>
+          <div><dt>Scope</dt><dd>{p.scope.join(' · ')}</dd></div>
+          <div><dt>Photos</dt><dd>{p.photos.length}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="lead-photo">
+    <figure>
+      <Img id={lead.id} priority sizes="100vw" widths={[640, 960, 1280, 1600, 1920]} class="img-cover" />
+      {lead.stage && <figcaption class="mono stage">{stageLabel[lead.stage]}</figcaption>}
+    </figure>
+  </section>
+
+  <section class="sec">
+    <div class="wrap case">
+      <div class="prose">
+        <h2 class="h3">Project overview</h2>
+        <p>{p.summary}</p>
+        {caseFields.map((f) => (<><h3>{f.k}</h3><p>{f.v}</p></>))}
+        <h3>Scope of work</h3>
+        <ul>{p.scope.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <aside class="side">
+        {review && review.text && <ReviewCard review={review} />}
+        <div class="side__cta">
+          <p class="h4">Planning something similar?</p>
+          <a class="btn btn--accent btn--block" href={href(`/contact?service=${p.services[0]}`)}>Get a Free Estimate <Icon name="arrow" class="arrow" /></a>
+          {svcs[0]?.estimator && <a class="btn btn--ghost btn--block" href={href(svcs[0].estimator.href)}>{svcs[0].estimator.label}</a>}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {p.beforeAfter && (
+    <section class="sec sec--dark textured">
+      <div class="wrap wrap--narrow stack" style="--stack:2rem">
+        <h2 class="h3">Before & after</h2>
+        <BeforeAfter pair={p.beforeAfter} showLink={false} />
+      </div>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section class="sec sec--white">
+      <div class="wrap">
+        <h2 class="h3 gal-h">More photos</h2>
+        <div class="gal">
+          {rest.map((ph) => (
+            <figure>
+              <Img id={ph.id} sizes="(min-width: 900px) 50vw, 100vw" widths={[640, 960, 1280]} class="img-cover" />
+              {ph.stage && <figcaption class="caption">{stageLabel[ph.stage]}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec sec--paper2">
+    <div class="wrap">
+      <div class="sec-head sec-head--split">
+        <h2 class="h3">Related services</h2>
+        <ul role="list" class="cluster">
+          {svcs.map((s) => <li><a class="btn btn--ghost btn--sm" href={href(`/services/${s.slug}`)}>{s.name}</a></li>)}
+        </ul>
+      </div>
+      {related.length > 0 && (
+        <>
+          <h2 class="h3 gal-h">Similar projects</h2>
+          <div class="rel">{related.map((r) => <ProjectCard project={r} />)}</div>
+        </>
+      )}
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .head { background: var(--ink); color: var(--paper); padding-block: 2rem clamp(40px, 5vw, 64px); }
+  .head__grid { display: grid; gap: 2.5rem; margin-top: 2rem; align-items: end; }
+  .head h1 { font-size: var(--step-4); }
+  .facts { display: grid; border-top: 1px solid var(--line-dark); }
+  .facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line-dark); }
+  .facts dt { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel-2); padding-top: 0.2rem; }
+  .facts dd { margin: 0; }
+  .facts a { color: var(--paper); }
+  @media (min-width: 1000px) { .head__grid { grid-template-columns: 1.3fr 1fr; gap: 5rem; } }
+  .lead-photo figure { position: relative; height: min(78vh, 820px); background: var(--ink); }
+  .stage { position: absolute; left: var(--gutter); bottom: 1rem; background: rgba(15, 27, 45, 0.88); color: var(--paper); padding: 0.35rem 0.65rem; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  .case { display: grid; gap: 3rem; }
+  .case .prose h3 { font-size: var(--step-1); }
+  .side { display: grid; gap: 1.5rem; align-content: start; }
+  .side__cta { display: grid; gap: 0.75rem; padding: 1.5rem; background: var(--white); border-top: 3px solid var(--accent); }
+  @media (min-width: 1000px) { .case { grid-template-columns: 1.4fr 1fr; gap: 5rem; } }
+  .gal-h { margin-bottom: 1.5rem; }
+  .gal { display: grid; gap: 1rem; }
+  .gal figure { display: grid; gap: 0.5rem; }
+  .gal figure :global(picture) { aspect-ratio: 4 / 3; overflow: hidden; height: auto; }
+  @media (min-width: 900px) { .gal { grid-template-columns: repeat(2, 1fr); } }
+  .rel { display: grid; gap: 2rem; }
+  @media (min-width: 640px) { .rel { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .rel { grid-template-columns: repeat(3, 1fr); } }
+</style>

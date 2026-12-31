@@ -1,0 +1,18 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+interface Props { title: string; description: string; path: string; updated: string }
+const { title, description, path, updated } = Astro.props;
+const trail = [{ name: 'Home', path: '/' }, { name: title, path }];
+---
+
+<Base title={title} description={description} path={path}>
+  <section class="sec sec--tight">
+    <div class="wrap wrap--narrow">
+      <Breadcrumbs trail={trail} />
+      <h1 class="h2" style="margin:1.5rem 0 0.5rem">{title}</h1>
+      <p class="mono muted" style="font-size:0.8rem">Last updated {updated}</p>
+      <div class="prose" style="margin-top:2rem"><slot /></div>
+    </div>
+  </section>
+</Base>
