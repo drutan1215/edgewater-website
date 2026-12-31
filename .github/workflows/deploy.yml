@@ -30,6 +30,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Reuse optimized images between runs (restored after npm ci, which wipes node_modules)
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'src/components/Img.astro', 'src/components/PageHero.astro') }}
+          restore-keys: astro-assets-
       - name: Unit tests (estimator math)
         run: npm test
       - name: Build

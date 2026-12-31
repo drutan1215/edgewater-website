@@ -21,17 +21,21 @@ interface Props {
 
 const { id, sizes = '100vw', widths = [480, 768, 1080, 1440, 1920], priority = false, class: cls, alt, decorative = false, quality = 60 } = Astro.props;
 const p = photo(id);
-const maxW = p.src.width;
-const w = widths.filter((x) => x <= maxW);
-if (!w.includes(maxW) && (w.length === 0 || w[w.length - 1] < maxW)) w.push(Math.min(maxW, widths[widths.length - 1]));
+// Snap requested widths onto one shared ladder so every page reuses the same
+// generated files (fewer variants, faster builds, better caching).
+const LADDER = [400, 640, 960, 1280, 1600, 1920];
+const lo = Math.min(...widths);
+const hi = Math.max(...widths);
+let w = LADDER.filter((x) => x >= lo * 0.8 && x <= hi * 1.05 && x <= p.src.width);
+if (!w.length) w = [Math.min(p.src.width, LADDER[0])];
 ---
 
 <Picture
   src={p.src}
   alt={decorative ? '' : (alt ?? p.alt)}
-  formats={['avif', 'webp']}
-  fallbackFormat="jpg"
-  widths={[...new Set(w)]}
+  formats={['avif']}
+  fallbackFormat="webp"
+  widths={w}
   sizes={sizes}
   loading={priority ? 'eager' : 'lazy'}
   decoding={priority ? 'sync' : 'async'}
