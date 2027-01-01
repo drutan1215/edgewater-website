@@ -24,7 +24,6 @@ Everything below was either taken from the current website without independent v
 | **Founding year / years in business** | Not shown. Current homepage says "15+ years, 500+ projects, A+ rating", with no source, so these are omitted. | — |
 | **Commercial work** | Trust bar says "Homeowners & builders". Set `commercial: true` to say "Residential & commercial". | `site.ts` → `business.credentials.commercial` |
 | **Social media URLs** | A review mentions an Instagram page; no URL is published. | `site.ts` → `links.social` |
-| **Exact map coordinates** | ZIP-centroid coordinates are used in structured data. | `site.ts` → `business.geo` |
 | **Hero video** | Supported but not used; no approved footage. | `site.ts` → `heroVideo` |
 | **Before/after pairs** | One genuine pair (Medina boulder wall, during → after). More aligned before/after photos would help. | `src/config/projects.ts` → `beforeAfterPairs` |
 | **Project details** | Case studies show only what the photos and captions support. Objectives, site conditions, duration and outcome fields appear once filled in. | `projects.ts` |

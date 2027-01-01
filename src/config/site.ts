@@ -22,16 +22,13 @@ export const business = {
     e164: '+13303316910',
   },
   email: 'edgewatercompanyllc@gmail.com',
+  // City and state only. The street address is a private residence, so it is
+  // never published (not on pages, not in structured data).
   address: {
-    street: '1061 Nina Lane',
     city: 'Akron',
     region: 'OH',
-    postalCode: '44333',
     country: 'US',
   },
-  // Approximate centroid of the 44333 ZIP, used only for structured data.
-  // TODO(confirm): replace with the exact coordinates from the Google Business Profile.
-  geo: { lat: 41.1395, lng: -81.6301 },
   hours: {
     display: 'Mon–Sat · 7am–6pm',
     // schema.org format

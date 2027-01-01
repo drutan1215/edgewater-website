@@ -30,7 +30,7 @@ const a = business.address;
           <li>
             <a href={links.googleProfile} rel="noopener" target="_blank">
               <Icon name="pin" size={16} />
-              <span>{a.street}<br />{a.city}, {a.region} {a.postalCode}</span>
+              <span>Based in {a.city}, {a.region}</span>
             </a>
           </li>
           <li><span class="row"><Icon name="clock" size={16} /> {business.hours.display}</span></li>

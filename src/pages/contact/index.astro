@@ -45,7 +45,7 @@ const a = business.address;
         </div>
         <ul role="list" class="list">
           <li><Icon name="mail" /><a href={`mailto:${business.email}`}>{business.email}</a></li>
-          <li><Icon name="pin" /><a href={links.googleProfile} target="_blank" rel="noopener">{a.street}, {a.city}, {a.region} {a.postalCode}</a></li>
+          <li><Icon name="pin" /><a href={links.googleProfile} target="_blank" rel="noopener">Based in {a.city}, {a.region}</a></li>
           <li><Icon name="clock" /><span>{business.responseTime}</span></li>
           <li><Icon name="star" /><a href={href('/reviews')}>{reviewSummary.rating.toFixed(1)} stars · {reviewSummary.count} Google reviews</a></li>
         </ul>

@@ -21,13 +21,10 @@ export function localBusiness(site: Site) {
     priceRange: '$$',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: business.address.street,
       addressLocality: business.address.city,
       addressRegion: business.address.region,
-      postalCode: business.address.postalCode,
       addressCountry: business.address.country,
     },
-    geo: { '@type': 'GeoCoordinates', latitude: business.geo.lat, longitude: business.geo.lng },
     openingHoursSpecification: business.hours.spec.map((h) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: h.days,
