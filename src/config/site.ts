@@ -64,9 +64,8 @@ export const reviewSummary = {
 };
 
 export const links = {
-  // TODO(confirm): replace with the exact Google Business Profile URL (Share → Copy link).
-  // Until then this opens a Google Maps search for the business.
-  googleProfile: 'https://www.google.com/maps/search/?api=1&query=Edgewater+Company+LLC+1061+Nina+Lane+Akron+OH',
+  // Google Business Profile share link (provided by Edgewater).
+  googleProfile: 'https://share.google/3SFJngRdMC4Ja5KD3',
   googleReview: '', // TODO(confirm): the "Ask for reviews" short link from Google Business Profile
   social: {
     // A customer review mentions an Instagram page, but no URL is published. Add when available.
